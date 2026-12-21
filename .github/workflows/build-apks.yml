@@ -1,0 +1,64 @@
+name: Build Katra Zayka APKs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "customer.html"
+      - "partner.html"
+      - "rider.html"
+      - "admin.html"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - { name: "Katra Zayka", id: "com.fareed.katrazayka", file: "customer.html", out: "KatraZayka-Customer" }
+          - { name: "Katra Zayka Partner", id: "com.fareed.katrazaykapartner", file: "partner.html", out: "KatraZayka-Partner" }
+          - { name: "Katra Zayka Rider", id: "com.fareed.katrazaykarider", file: "rider.html", out: "KatraZayka-Rider" }
+          - { name: "Katra Zayka Admin", id: "com.fareed.katrazaykaadmin", file: "admin.html", out: "KatraZayka-Admin" }
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare Web App
+        run: |
+          mkdir -p www
+          cp "${{ matrix.app.file }}" www/index.html
+
+      - name: Init Capacitor v6 & Build APK
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "${{ matrix.app.name }}" "${{ matrix.app.id }}" --web-dir=www
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "../${{ matrix.app.out }}.apk"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app.out }}
+          path: ${{ matrix.app.out }}.apk
