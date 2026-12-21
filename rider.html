@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Katra Zayka Rider — Delivery App | Barkati Tech</title>
+  <style>
+    :root {
+      --emerald: #064e3b;
+      --emerald-light: #047857;
+      --amber: #f59e0b;
+      --amber-soft: #fef3c7;
+      --bg: #f0fdf4;
+      --card: #ffffff;
+      --text: #14221b;
+      --muted: #4b6357;
+      --red: #dc2626;
+      --blue: #2563eb;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 28px; }
+    header {
+      background: var(--emerald); color: #fff; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 3px solid var(--amber); position: sticky; top: 0; z-index: 20;
+    }
+    .brand h1 { margin: 0; font-size: 18px; color: var(--amber); }
+    .brand span { font-size: 11px; color: #d1fae5; }
+    .container { max-width: 900px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(6,78,59,.08); border-top: 3px solid var(--emerald);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 16px; color: var(--emerald); }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .tab-btn {
+      border: 1px solid var(--emerald); background: #fff; color: var(--emerald);
+      padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 13px;
+      white-space: nowrap; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--emerald); color: var(--amber); }
+    input, select, textarea {
+      width: 100%; padding: 10px; border: 1px solid #bcd4c7; border-radius: 8px;
+      font-size: 14px; margin-bottom: 8px; background: #fff;
+    }
+    button.btn {
+      padding: 9px 13px; border: none; border-radius: 8px; font-weight: 600;
+      cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-amber { background: var(--amber); color: #111827; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .item {
+      border: 1px solid #d1e7dd; border-radius: 10px; padding: 12px; margin-bottom: 10px;
+      background: #f9fefb;
+    }
+    .cod-bar {
+      background: var(--amber-soft); border: 1px solid var(--amber); padding: 10px 12px;
+      border-radius: 10px; margin-bottom: 12px; display: flex; justify-content: space-between;
+      align-items: center; font-size: 13px; font-weight: 600;
+    }
+    .hidden { display: none !important; }
+    #loginScreen {
+      position: fixed; inset: 0; background: linear-gradient(160deg, var(--emerald), #022c22);
+      display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .login-box {
+      background: #fff; width: 100%; max-width: 360px; padding: 24px; border-radius: 16px;
+      border-top: 5px solid var(--amber); text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.4);
+    }
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 90;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 400px; border-radius: 14px; padding: 18px;
+      border-top: 4px solid var(--emerald);
+    }
+    footer { text-align: center; font-size: 12px; color: var(--muted); padding: 14px 0 20px; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div id="loginScreen">
+    <div class="login-box">
+      <h2 style="color:var(--emerald); margin:0 0 6px;">Katra Zayka Rider</h2>
+      <p style="color:var(--muted); font-size:13px; margin:0 0 14px;">Delivery Partner App • <strong>Barkati Tech</strong></p>
+      <input type="text" id="riderNameIn" placeholder="आपका पूरा नाम" />
+      <input type="tel" id="riderPhoneIn" placeholder="मोबाइल नंबर (10 अंक)" inputmode="numeric" />
+      <button class="btn btn-emerald" style="width:100%; justify-content:center; padding:11px;" onclick="loginRider()">लॉगिन / ड्यूटी शुरू करें</button>
+    </div>
+  </div>
+
+  <!-- Delivery Verification Modal -->
+  <div id="verifyModal" class="modal hidden">
+    <div class="modal-box">
+      <h3 style="margin:0 0 8px; color:var(--emerald);">🔐 डिलीवरी वेरिफिकेशन</h3>
+      <p id="vmOrderTxt" style="font-size:13px; color:var(--muted); margin:0 0 10px;"></p>
+      <input type="tel" id="vmOtpIn" placeholder="कस्टमर से 4-अंकों का Delivery OTP डालें" inputmode="numeric" />
+      <button class="btn btn-emerald" style="width:100%; justify-content:center; margin-bottom:10px;" onclick="confirmOtpDelivery()">✅ OTP से डिलीवरी पूरी करें</button>
+      <hr style="border:none; border-top:1px solid #eee; margin:10px 0;">
+      <p style="font-size:12px; color:var(--muted); margin:0 0 6px;"><strong>बैकअप (अगर OTP न हो):</strong> पेमेंट स्क्रीनशॉट चुनें</p>
+      <input type="file" id="vmShotIn" accept="image/*" />
+      <label style="display:flex; gap:6px; align-items:flex-start; font-size:12px; margin-bottom:10px; cursor:pointer;">
+        <input type="checkbox" id="vmLiabChk" style="width:auto; margin:2px 0 0;" />
+        <span>मैं पुष्टि करता हूँ कि मैंने कस्टमर से पूरा पेमेंट प्राप्त कर लिया है और इस ऑर्डर की पूरी ज़िम्मेदारी मेरी है।</span>
+      </label>
+      <div class="row">
+        <button class="btn btn-amber" style="flex:1; justify-content:center;" onclick="confirmBackupDelivery()">बैकअप से बंद करें</button>
+        <button class="btn btn-red" onclick="closeVerifyModal()">रद्द करें</button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <h1 id="hdrRiderName">Katra Zayka Rider</h1>
+      <span>Barkati Tech • Delivery Portal</span>
+    </div>
+    <div class="row">
+      <button class="btn btn-amber" id="onlineBtn" onclick="toggleOnline()">🔴 OFFLINE</button>
+      <button class="btn btn-red" onclick="sendSos()">🆘 SOS</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="cod-bar">
+      <span>💰 COD कैश इन हैंड: <strong id="codVal">₹0</strong></span>
+      <span id="codLimitTxt">लिमिट: ₹1500</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('tabPool', this)">📦 ओपन पूल</button>
+      <button class="tab-btn" onclick="showTab('tabMine', this)">🛵 मेरे ऑर्डर्स</button>
+      <button class="tab-btn" onclick="showTab('tabKyc', this)">📄 DL / RC KYC</button>
+    </div>
+
+    <!-- Open Pool Tab -->
+    <div id="tabPool" class="card">
+      <h2>📦 डिलीवरी के लिए तैयार ऑर्डर्स (Open Pool)</h2>
+      <div id="poolList"><p style="color:var(--muted); font-size:13px;">अभी कोई तैयार ऑर्डर उपलब्ध नहीं है।</p></div>
+    </div>
+
+    <!-- My Orders Tab -->
+    <div id="tabMine" class="card hidden">
+      <h2>🛵 मेरे सक्रिय व पूरे ऑर्डर्स</h2>
+      <div id="mineList"><p style="color:var(--muted); font-size:13px;">आपने अभी कोई ऑर्डर पिक नहीं किया है।</p></div>
+    </div>
+
+    <!-- KYC Tab -->
+    <div id="tabKyc" class="card hidden">
+      <h2>📄 राइडर KYC (DL / RC / Insurance)</h2>
+      <input type="text" id="dlNo" placeholder="Driving License (DL) नंबर" />
+      <input type="text" id="rcNo" placeholder="गाड़ी की RC नंबर" />
+      <label style="font-size:12px; color:var(--muted);">Insurance / DL एक्सपायरी डेट</label>
+      <input type="date" id="docExp" />
+      <div class="row">
+        <button class="btn btn-emerald" onclick="submitRiderKyc()">Admin को KYC भेजें</button>
+        <button class="btn btn-red" onclick="logoutRider()">Logout</button>
+      </div>
+      <p id="kycStatusTxt" style="font-size:13px; margin-top:8px; color:var(--emerald);"></p>
+    </div>
+
+    <footer>© 2026 Katra Zayka Rider • Powered by <strong>Barkati Tech</strong></footer>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set, update, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      databaseURL: "https://katra-zayka-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let rider = JSON.parse(localStorage.getItem("kz_rider") || "null");
+    let codLimit = 1500;
+    let activeOrders = {};
+    let currentVerifyId = null;
+
+    window.loginRider = async () => {
+      const name = document.getElementById("riderNameIn").value.trim();
+      const phone = document.getElementById("riderPhoneIn").value.replace(/\D/g, "").slice(-10);
+      if (!name || phone.length < 10) return alert("नाम और सही 10 अंकों का मोबाइल नंबर दर्ज करें।");
+      rider = { id: phone, name, phone };
+      localStorage.setItem("kz_rider", JSON.stringify(rider));
+      await update(ref(db, `riders/${phone}`), { name, phone, online: true, updatedAt: Date.now() });
+      await update(ref(db, `users/${phone}`), { name, phone, role: "rider", blocked: false });
+      initApp();
+    };
+    window.logoutRider = () => { localStorage.removeItem("kz_rider"); location.reload(); };
+
+    window.showTab = (id, btn) => {
+      ["tabPool","tabMine","tabKyc"].forEach(t => document.getElementById(t).classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    };
+
+    window.sendSos = async () => {
+      if (!rider) return;
+      if (!confirm("क्या आप वाकई Admin को EMERGENCY SOS अलर्ट भेजना चाहते हैं?")) return;
+      await push(ref(db, "sos_alerts"), {
+        name: rider.name, phone: rider.phone, status: "open", ts: Date.now()
+      });
+      alert("🚨 SOS अलर्ट Admin को भेज दिया गया है!");
+    };
+
+    function initApp() {
+      if (!rider) return;
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("hdrRiderName").textContent = rider.name;
+
+      onValue(ref(db, "settings/codLimit"), (s) => {
+        if (s.val()) codLimit = Number(s.val());
+        document.getElementById("codLimitTxt").textContent = `लिमिट: ₹${codLimit}`;
+      });
+
+      onValue(ref(db, `riders/${rider.id}/online`), (s) => {
+        const on = !!s.val();
+        const btn = document.getElementById("onlineBtn");
+        btn.textContent = on ? "🟢 ONLINE" : "🔴 OFFLINE";
+        btn.dataset.on = on ? "1" : "0";
+      });
+
+      onValue(ref(db, `kyc_requests/rider_${rider.id}`), (s) => {
+        const k = s.val();
+        if (k) document.getElementById("kycStatusTxt").textContent = `KYC स्थिति: ${k.status.toUpperCase()} (${k.docNo})`;
+      });
+
+      onValue(ref(db, "orders"), (s) => {
+        activeOrders = s.val() || {};
+        renderOrders();
+      });
+    }
+
+    function renderOrders() {
+      const entries = Object.entries(activeOrders);
+      const pool = entries.filter(([k, o]) => o && o.status === "ready" && !o.riderId);
+      const mine = entries.filter(([k, o]) => o && o.riderId === rider.id);
+
+      const codTotal = mine.filter(([k, o]) => o.status === "delivered").reduce((sum, [k, o]) => sum + Number(o.total || 0), 0);
+      document.getElementById("codVal").textContent = `₹${codTotal}`;
+
+      document.getElementById("poolList").innerHTML = pool.length
+        ? pool.map(([id, o]) => `
+          <div class="item">
+            <strong>#${id.slice(-5)} • ₹${o.total}</strong><br>
+            <span style="font-size:13px;">रेस्टोरेंट: ${o.restaurantName || ""}<br>ग्राहक: ${o.customerName || ""} (${o.address || ""})</span>
+            <div class="row" style="margin-top:8px;">
+              <button class="btn btn-emerald" onclick="acceptPoolOrder('${id}')">✅ डिलीवरी स्वीकार करें</button>
+            </div>
+          </div>`).join("")
+        : `<p style="color:var(--muted); font-size:13px;">अभी कोई तैयार ऑर्डर उपलब्ध नहीं है।</p>`;
+
+      document.getElementById("mineList").innerHTML = mine.length
+        ? mine.map(([id, o]) => `
+          <div class="item">
+            <strong>#${id.slice(-5)} • ₹${o.total}</strong> (${o.status.toUpperCase()})<br>
+            <span style="font-size:13px;">ग्राहक: ${o.customerName || ""} | 📞 ${o.customerPhone || ""}<br>पता: ${o.address || ""}</span>
+            <div class="row" style="margin-top:8px;">
+              <a class="btn btn-blue" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address || 'Katra Uttar Pradesh')}">🗺️ Maps</a>
+              <a class="btn btn-amber" href="tel:${o.customerPhone || ''}">📞 कॉल</a>
+              ${o.status === "out_for_delivery" ? `
+                <button class="btn btn-emerald" onclick="openVerifyModal('${id}')">🔐 Deliver / OTP</button>
+                <button class="btn btn-red" onclick="releaseOrder('${id}')">Release</button>
+              ` : ""}
+            </div>
+          </div>`).join("")
+        : `<p style="color:var(--muted); font-size:13px;">आपने अभी कोई ऑर्डर पिक नहीं किया है।</p>`;
+    }
+
+    window.toggleOnline = () => {
+      const btn = document.getElementById("onlineBtn");
+      update(ref(db, `riders/${rider.id}`), { online: btn.dataset.on !== "1" });
+    };
+    window.acceptPoolOrder = (id) => {
+      update(ref(db, `orders/${id}`), { riderId: rider.id, riderName: rider.name, status: "out_for_delivery", pickedAt: Date.now() });
+    };
+    window.releaseOrder = (id) => {
+      if (!confirm("इस ऑर्डर को वापस ओपन पूल में डालें?")) return;
+      update(ref(db, `orders/${id}`), { riderId: null, riderName: null, status: "ready" });
+    };
+
+    window.openVerifyModal = (id) => {
+      currentVerifyId = id;
+      const o = activeOrders[id];
+      document.getElementById("vmOrderTxt").textContent = `ऑर्डर #${id.slice(-5)} • ₹${o.total} (${o.customerName})`;
+      document.getElementById("vmOtpIn").value = "";
+      document.getElementById("vmLiabChk").checked = false;
+      document.getElementById("verifyModal").classList.remove("hidden");
+    };
+    window.closeVerifyModal = () => document.getElementById("verifyModal").classList.add("hidden");
+
+    window.confirmOtpDelivery = async () => {
+      const o = activeOrders[currentVerifyId];
+      const entered = document.getElementById("vmOtpIn").value.trim();
+      if (String(entered) !== String(o.deliveryOtp)) return alert("❌ गलत OTP! कृपया कस्टमर से सही 4-अंकों का OTP पूछें।");
+      await update(ref(db, `orders/${currentVerifyId}`), { status: "delivered", deliveredAt: Date.now(), verifyMode: "OTP" });
+      closeVerifyModal();
+      alert("✅ ऑर्डर सफलतापूर्वक डिलीवर हो गया!");
+    };
+
+    window.confirmBackupDelivery = async () => {
+      const file = document.getElementById("vmShotIn").files[0];
+      const liab = document.getElementById("vmLiabChk").checked;
+      if (!file) return alert("कृपया पेमेंट स्क्रीनशॉट चुनें।");
+      if (!liab) return alert("कृपया ज़िम्मेदारी टिक बॉक्स (Liability Checkbox) पर टिक करें।");
+      await update(ref(db, `orders/${currentVerifyId}`), {
+        status: "delivered", deliveredAt: Date.now(), verifyMode: "BACKUP_SCREENSHOT_LIABILITY"
+      });
+      closeVerifyModal();
+      alert("✅ बैकअप स्क्रीनशॉट और आपकी ज़िम्मेदारी के साथ ऑर्डर पूरा मार्क हो गया!");
+    };
+
+    window.submitRiderKyc = () => {
+      const dl = document.getElementById("dlNo").value.trim();
+      const rc = document.getElementById("rcNo").value.trim();
+      const exp = document.getElementById("docExp").value;
+      if (!dl || !rc) return alert("DL और RC नंबर दोनों लिखें।");
+      set(ref(db, `kyc_requests/rider_${rider.id}`), {
+        name: rider.name, phone: rider.phone, type: "Rider (DL/RC)",
+        docNo: `DL: ${dl} | RC: ${rc}`, expiry: exp, status: "pending", submittedAt: Date.now()
+      });
+    };
+
+    if (rider) initApp();
+  </script>
+</body>
+</html>
