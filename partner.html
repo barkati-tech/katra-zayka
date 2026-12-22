@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Katra Zayka Partner — Restaurant App | Barkati Tech</title>
   <style>
     :root {
@@ -14,62 +14,73 @@
       --card: #ffffff;
       --text: #1f1a1c;
       --muted: #6b5d62;
+      --border: #eadfe2;
       --green: #16a34a;
       --red: #dc2626;
       --amber: #d97706;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 30px; }
     header {
-      background: var(--maroon); color: #fff; padding: 14px 16px;
-      display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 3px solid var(--gold); position: sticky; top: 0; z-index: 20;
+      background: linear-gradient(125deg, var(--maroon), #4a0a12); color: #fff;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 3px solid var(--gold); position: sticky; top: 0; z-index: 30; gap: 8px;
     }
-    .brand h1 { margin: 0; font-size: 18px; color: var(--gold); }
-    .brand span { font-size: 11px; color: var(--gold-soft); }
-    .container { max-width: 900px; margin: 0 auto; padding: 14px; }
+    .brand h1 { margin: 0; font-size: 17px; color: var(--gold); line-height: 1.1; }
+    .brand small { font-size: 11px; color: var(--gold-soft); }
+    .container { max-width: 920px; margin: 0 auto; padding: 12px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .stat { background: var(--maroon); color: #fff; padding: 10px; border-radius: 11px; border-bottom: 3px solid var(--gold); text-align: center; }
+    .stat b { font-size: 19px; color: var(--gold); display: block; }
+    .stat span { font-size: 11px; color: #f3e6e8; }
     .card {
-      background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 14px;
+      background: var(--card); border-radius: 13px; padding: 14px; margin-bottom: 12px;
       box-shadow: 0 2px 10px rgba(107,15,26,.08); border-top: 3px solid var(--maroon);
     }
-    .card h2 { margin: 0 0 10px; font-size: 16px; color: var(--maroon); }
-    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .card h2 { margin: 0 0 10px; font-size: 16px; color: var(--maroon); display: flex; justify-content: space-between; align-items: center; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
     .tab-btn {
       border: 1px solid var(--maroon); background: #fff; color: var(--maroon);
-      padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 13px;
-      white-space: nowrap; cursor: pointer;
+      padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 12px; white-space: nowrap; cursor: pointer;
     }
     .tab-btn.active { background: var(--maroon); color: var(--gold); }
     input, select, textarea {
-      width: 100%; padding: 10px; border: 1px solid #d6c9cc; border-radius: 8px;
+      width: 100%; padding: 10px; border: 1px solid #d6c9cc; border-radius: 9px;
       font-size: 14px; margin-bottom: 8px; background: #fff;
     }
     button.btn {
-      padding: 9px 14px; border: none; border-radius: 8px; font-weight: 600;
-      cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 12px; border: none; border-radius: 8px; font-weight: 600;
+      cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     }
     .btn-maroon { background: var(--maroon); color: #fff; }
     .btn-gold { background: var(--gold); color: var(--maroon-dark); }
     .btn-green { background: var(--green); color: #fff; }
     .btn-red { background: var(--red); color: #fff; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-outline { background: #fff; color: var(--maroon); border: 1px solid var(--maroon); }
+    .row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .item {
-      border: 1px solid #eadfe2; border-radius: 10px; padding: 10px; margin-bottom: 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #fffdfd;
     }
-    .dish-img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff; }
+    .dish-img { width: 64px; height: 64px; object-fit: cover; border-radius: 9px; border: 1px solid #ddd; }
+    .badge { padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; color: #fff; }
     .veg { background: var(--green); }
     .nonveg { background: var(--red); }
+    .lang-btn { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.4); padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .hidden { display: none !important; }
-    #loginScreen {
+    #authScreen {
       position: fixed; inset: 0; background: linear-gradient(160deg, var(--maroon), #2a0409);
-      display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+      display: flex; align-items: center; justify-content: center; z-index: 60; padding: 14px; overflow-y: auto;
     }
-    .login-box {
-      background: #fff; width: 100%; max-width: 360px; padding: 24px; border-radius: 16px;
-      border-top: 5px solid var(--gold); text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.4);
+    .auth-box {
+      background: #fff; width: 100%; max-width: 390px; padding: 20px; border-radius: 16px;
+      border-top: 5px solid var(--gold); box-shadow: 0 20px 50px rgba(0,0,0,.4);
     }
+    .auth-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .auth-tab { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: #f8f2f3; font-weight: 700; font-size: 12px; cursor: pointer; color: var(--muted); }
+    .auth-tab.active { background: var(--maroon); color: var(--gold); border-color: var(--maroon); }
     #strictAlert {
       position: fixed; inset: 0; background: rgba(185,28,28,.96); z-index: 100;
       display: flex; align-items: center; justify-content: center; padding: 18px;
@@ -79,19 +90,47 @@
       text-align: center; border: 4px solid var(--gold); animation: pulse 1.2s infinite;
     }
     @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.02); } }
-    footer { text-align: center; font-size: 12px; color: var(--muted); padding: 16px 0 26px; }
+    footer { text-align: center; font-size: 11px; color: var(--muted); padding: 12px 0 20px; }
   </style>
 </head>
 <body>
 
-  <!-- Login / Register Screen -->
-  <div id="loginScreen">
-    <div class="login-box">
-      <h2 style="color:var(--maroon); margin:0 0 6px;">Katra Zayka Partner</h2>
-      <p style="color:var(--muted); font-size:13px; margin:0 0 14px;">Restaurant App • Powered by <strong>Barkati Tech</strong></p>
-      <input type="text" id="restNameIn" placeholder="रेस्टोरेंट का नाम (जैसे Royal Biryani)" />
-      <input type="tel" id="restPhoneIn" placeholder="मोबाइल नंबर (10 अंक)" inputmode="numeric" />
-      <button class="btn btn-maroon" style="width:100%; justify-content:center;" onclick="loginPartner()">लॉगिन / शुरू करें</button>
+  <!-- AUTH SCREEN (Login / Register / Forgot Password) -->
+  <div id="authScreen">
+    <div class="auth-box">
+      <div style="text-align:center; margin-bottom:12px;">
+        <h2 style="color:var(--maroon); margin:0;">Katra Zayka Partner</h2>
+        <p style="color:var(--muted); font-size:12px; margin:4px 0 0;">Restaurant Portal • <strong>Barkati Tech</strong></p>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuth('login', this)">लॉगिन</button>
+        <button class="auth-tab" onclick="switchAuth('register', this)">नया रेस्टोरेंट</button>
+        <button class="auth-tab" onclick="switchAuth('forgot', this)">Forgot?</button>
+      </div>
+
+      <div id="formLogin">
+        <input type="tel" id="loginPhone" placeholder="मोबाइल नंबर (10 अंक)" inputmode="numeric" />
+        <input type="password" id="loginPass" placeholder="पासवर्ड दर्ज करें" />
+        <button class="btn btn-maroon" style="width:100%; padding:11px;" onclick="doLogin()">🔐 लॉगिन करें</button>
+      </div>
+
+      <div id="formRegister" class="hidden">
+        <input type="text" id="regRestName" placeholder="रेस्टोरेंट का नाम (जैसे Royal Biryani)" />
+        <input type="text" id="regOwner" placeholder="मालिक का नाम" />
+        <input type="tel" id="regPhone" placeholder="मोबाइल नंबर (10 अंक)" inputmode="numeric" />
+        <input type="password" id="regPass" placeholder="पासवर्ड बनाएं (4+ अक्षर)" />
+        <input type="text" id="regAddr" placeholder="रेस्टोरेंट का पता" />
+        <button class="btn btn-maroon" style="width:100%; padding:11px;" onclick="doRegister()">✅ पार्टनर अकाउंट बनाएं</button>
+      </div>
+
+      <div id="formForgot" class="hidden">
+        <input type="tel" id="fgPhone" placeholder="रजिस्टर्ड मोबाइल नंबर (10 अंक)" inputmode="numeric" />
+        <button class="btn btn-amber" style="width:100%; margin-bottom:8px;" onclick="reqForgotOtp()">📲 OTP रिक्वेस्ट भेजें</button>
+        <input type="tel" id="fgOtp" placeholder="मिला हुआ 4-अंकों का OTP" inputmode="numeric" />
+        <input type="password" id="fgNewPass" placeholder="नया पासवर्ड लिखें" />
+        <button class="btn btn-green" style="width:100%;" onclick="resetPass()">🔁 पासवर्ड रीसेट करें</button>
+        <p id="fgMsg" style="font-size:12px; color:var(--maroon); text-align:center; margin:8px 0 0;"></p>
+      </div>
     </div>
   </div>
 
@@ -110,30 +149,39 @@
   <header>
     <div class="brand">
       <h1 id="hdrRestName">Katra Zayka Partner</h1>
-      <span>Barkati Tech • Restaurant Portal</span>
+      <small>Barkati Tech • Restaurant Portal</small>
     </div>
     <div class="row">
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
       <button class="btn btn-gold" id="openToggleBtn" onclick="toggleOpen()">🔴 CLOSED</button>
-      <button class="btn btn-maroon" style="border:1px solid var(--gold);" onclick="logoutPartner()">Logout</button>
     </div>
   </header>
 
   <div class="container">
+    <div class="stats-grid">
+      <div class="stat"><b id="stOrders">0</b><span data-i18n="sOrd">कुल ऑर्डर</span></div>
+      <div class="stat"><b id="stPending">0</b><span data-i18n="sPen">पेंडिंग</span></div>
+      <div class="stat"><b id="stEarn">₹0</b><span data-i18n="sEarn">कुल कमाई</span></div>
+      <div class="stat"><b id="stDishes">0</b><span data-i18n="sDish">मेनू डिश</span></div>
+    </div>
+
     <div class="tabs">
       <button class="tab-btn active" onclick="showTab('tabOrders', this)">🧾 लाइव ऑर्डर</button>
       <button class="tab-btn" onclick="showTab('tabMenu', this)">🍽️ मेनू / डिश</button>
       <button class="tab-btn" onclick="showTab('tabKyc', this)">📄 FSSAI KYC</button>
+      <button class="tab-btn" onclick="showTab('tabProfile', this)">👤 प्रोफाइल</button>
     </div>
 
     <!-- Orders Tab -->
     <div id="tabOrders" class="card">
       <h2>🧾 ऑर्डर्स</h2>
-      <div id="orderList"><p style="color:var(--muted); font-size:13px;">अभी कोई नया ऑर्डर नहीं है।</p></div>
+      <div id="orderList"><p style="color:var(--muted); font-size:13px;">अभी कोई ऑर्डर नहीं है।</p></div>
     </div>
 
-    <!-- Menu Tab -->
+    <!-- Menu Tab (Add + Edit) -->
     <div id="tabMenu" class="card hidden">
-      <h2>🍽️ नई डिश जोड़ें (Auto-compress 50–80 KB)</h2>
+      <h2 id="dishFormTitle">🍽️ नई डिश जोड़ें (Auto-compress 50–80 KB)</h2>
+      <input type="hidden" id="editDishId" value="" />
       <input type="text" id="dishName" placeholder="डिश का नाम (जैसे Chicken Biryani)" />
       <div class="row">
         <input type="number" id="dishHalf" placeholder="Half दाम (₹)" style="flex:1;" />
@@ -144,16 +192,23 @@
           <option value="veg">🟢 Veg</option>
           <option value="nonveg">🔴 Non-Veg</option>
         </select>
-        <input type="text" id="dishCat" placeholder="कैटेगरी (Biryani/Snacks)" style="flex:1;" />
+        <select id="dishCat" style="flex:1;">
+          <option value="Biryani">Biryani</option>
+          <option value="Fast Food">Fast Food</option>
+          <option value="Thali">Thali</option>
+          <option value="Sweets">Sweets</option>
+          <option value="Drinks">Drinks</option>
+        </select>
       </div>
       <input type="file" id="dishPhoto" accept="image/*" />
       <div class="row">
         <button class="btn btn-maroon" onclick="saveDish()">💾 डिश सेव करें</button>
+        <button class="btn btn-outline hidden" id="cancelEditBtn" onclick="resetDishForm()">रद्द करें</button>
         <span id="dishMsg" style="font-size:12px; color:var(--green);"></span>
       </div>
       <hr style="border:none; border-top:1px solid #eee; margin:14px 0;">
       <h2>📋 आपका मेनू</h2>
-      <div id="menuList"><p style="color:var(--muted); font-size:13px;">अभी कोई डिश नहीं जोड़ी गई है।</p></div>
+      <div id="menuList"><p style="color:var(--muted); font-size:13px;">अभी कोई डिश नहीं है।</p></div>
     </div>
 
     <!-- KYC Tab -->
@@ -162,8 +217,20 @@
       <input type="text" id="fssaiNo" placeholder="14 अंकों का FSSAI नंबर" />
       <label style="font-size:12px; color:var(--muted);">एक्सपायरी डेट (Expiry Date)</label>
       <input type="date" id="fssaiExp" />
+      <label style="font-size:12px; color:var(--muted);">FSSAI सर्टिफिकेट फोटो (ऑटो-कम्प्रेस्ड)</label>
+      <input type="file" id="fssaiDoc" accept="image/*" />
       <button class="btn btn-maroon" onclick="submitKyc()">Admin को KYC भेजें</button>
       <p id="kycStatusTxt" style="font-size:13px; margin-top:8px; color:var(--maroon);"></p>
+    </div>
+
+    <!-- Profile Tab -->
+    <div id="tabProfile" class="card hidden">
+      <h2>👤 रेस्टोरेंट प्रोफाइल</h2>
+      <p id="profDetails" style="font-size:13px;"></p>
+      <div class="row">
+        <a class="btn btn-gold" target="_blank" href="https://wa.me/918175873753?text=Hello%20Katra%20Zayka%20Partner%20Support">💬 Admin WhatsApp सपोर्ट</a>
+        <button class="btn btn-red" onclick="doLogout()">🚪 लॉगआउट</button>
+      </div>
     </div>
 
     <footer>© 2026 Katra Zayka Partner • Powered by <strong>Barkati Tech</strong></footer>
@@ -171,7 +238,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set, update, push, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, set, update, push, remove, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       databaseURL: "https://katra-zayka-default-rtdb.asia-southeast1.firebasedatabase.app/"
@@ -180,20 +247,26 @@
     const db = getDatabase(app);
 
     let partner = JSON.parse(localStorage.getItem("kz_partner") || "null");
+    let lang = localStorage.getItem("kz_p_lang") || "hi";
+    let menuCache = {};
     let alarmTimer = null;
     let audioCtx = null;
+
+    window.toggleLang = () => {
+      lang = lang === "hi" ? "en" : "hi";
+      localStorage.setItem("kz_p_lang", lang);
+      document.getElementById("langBtn").textContent = lang === "hi" ? "EN" : "हिंदी";
+    };
 
     function playBeep() {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "triangle"; osc.frequency.value = 920; gain.gain.value = 0.2;
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(); setTimeout(() => osc.stop(), 300);
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "triangle"; o.frequency.value = 920; g.gain.value = 0.2;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); setTimeout(() => o.stop(), 300);
       } catch (e) {}
     }
-
     function startStrictAlert(body, onAccept, onReject) {
       document.getElementById("alertBody").textContent = body;
       document.getElementById("strictAlert").classList.remove("hidden");
@@ -207,115 +280,153 @@
       if (alarmTimer) { clearInterval(alarmTimer); alarmTimer = null; }
     }
 
-    // Login
-    window.loginPartner = async () => {
-      const name = document.getElementById("restNameIn").value.trim();
-      const phone = document.getElementById("restPhoneIn").value.replace(/\D/g, "").slice(-10);
-      if (!name || phone.length < 10) return alert("रेस्टोरेंट नाम और सही 10 अंकों का नंबर दर्ज करें।");
-      partner = { id: phone, name, phone };
+    function compressImage(file) {
+      return new Promise((resolve) => {
+        if (!file) return resolve("");
+        const r = new FileReader();
+        r.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            const s = Math.min(1, 480 / img.width);
+            c.width = img.width * s; c.height = img.height * s;
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL("image/jpeg", 0.65));
+          };
+          img.src = e.target.result;
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    // AUTH
+    window.switchAuth = (m, btn) => {
+      ["formLogin","formRegister","formForgot"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(m === "login" ? "formLogin" : m === "register" ? "formRegister" : "formForgot").classList.remove("hidden");
+      document.querySelectorAll(".auth-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    };
+    window.doRegister = async () => {
+      const name = document.getElementById("regRestName").value.trim();
+      const owner = document.getElementById("regOwner").value.trim();
+      const phone = document.getElementById("regPhone").value.replace(/\D/g, "").slice(-10);
+      const pass = document.getElementById("regPass").value.trim();
+      const addr = document.getElementById("regAddr").value.trim();
+      if (!name || phone.length < 10 || pass.length < 4) return alert("कृपया सभी ज़रूरी जानकारी भरें।");
+      partner = { id: phone, name, owner, phone, addr };
       localStorage.setItem("kz_partner", JSON.stringify(partner));
-      await update(ref(db, `restaurants/${phone}`), { name, phone, updatedAt: Date.now() });
-      await update(ref(db, `users/${phone}`), { name, phone, role: "restaurant", blocked: false });
+      await update(ref(db, `restaurants/${phone}`), { name, owner, phone, addr, isOpen: false, updatedAt: Date.now() });
+      await set(ref(db, `users/${phone}`), { name, owner, phone, addr, password: pass, role: "restaurant", blocked: false });
       initApp();
     };
-    window.logoutPartner = () => { localStorage.removeItem("kz_partner"); location.reload(); };
+    window.doLogin = async () => {
+      const phone = document.getElementById("loginPhone").value.replace(/\D/g, "").slice(-10);
+      const pass = document.getElementById("loginPass").value.trim();
+      if (phone.length < 10 || !pass) return alert("मोबाइल नंबर और पासवर्ड डालें।");
+      const u = (await get(ref(db, `users/${phone}`))).val();
+      if (!u) return alert("यह नंबर रजिस्टर्ड नहीं है। 'नया रेस्टोरेंट' बनाएँ।");
+      if (u.blocked) return alert("⛔ आपका अकाउंट Admin द्वारा ब्लॉक है।");
+      if (u.password && u.password !== pass) return alert("❌ गलत पासवर्ड!");
+      partner = { id: phone, name: u.name, owner: u.owner || "", phone, addr: u.addr || "" };
+      localStorage.setItem("kz_partner", JSON.stringify(partner));
+      initApp();
+    };
+    window.reqForgotOtp = async () => {
+      const phone = document.getElementById("fgPhone").value.replace(/\D/g, "").slice(-10);
+      if (phone.length < 10) return alert("सही नंबर डालें।");
+      await set(ref(db, `otp_requests/${phone}`), { phone, role: "Partner Forgot", status: "pending", ts: Date.now() });
+      document.getElementById("fgMsg").textContent = "✅ OTP रिक्वेस्ट Admin को भेज दी गई। WhatsApp चेक करें।";
+    };
+    window.resetPass = async () => {
+      const phone = document.getElementById("fgPhone").value.replace(/\D/g, "").slice(-10);
+      const otp = document.getElementById("fgOtp").value.trim();
+      const np = document.getElementById("fgNewPass").value.trim();
+      const rec = (await get(ref(db, `otp_requests/${phone}`))).val();
+      if (!rec || String(rec.otp) !== String(otp)) return alert("❌ गलत OTP!");
+      await update(ref(db, `users/${phone}`), { password: np });
+      alert("✅ पासवर्ड बदल गया! अब लॉगिन करें।");
+      document.querySelectorAll(".auth-tab")[0].click();
+    };
+    window.doLogout = () => { localStorage.removeItem("kz_partner"); location.reload(); };
 
     window.showTab = (id, btn) => {
-      ["tabOrders","tabMenu","tabKyc"].forEach(t => document.getElementById(t).classList.add("hidden"));
+      ["tabOrders","tabMenu","tabKyc","tabProfile"].forEach(t => document.getElementById(t).classList.add("hidden"));
       document.getElementById(id).classList.remove("hidden");
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
     };
 
-    // Compress image to ~50-80 KB
-    function compressImage(file) {
-      return new Promise((resolve) => {
-        if (!file) return resolve("");
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const maxW = 480;
-            const scale = Math.min(1, maxW / img.width);
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.65));
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
     function initApp() {
       if (!partner) return;
-      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("authScreen").classList.add("hidden");
       document.getElementById("hdrRestName").textContent = partner.name;
+      document.getElementById("profDetails").innerHTML = `<strong>${partner.name}</strong><br>मालिक: ${partner.owner || "-"}<br>मोबाइल: ${partner.phone}<br>पता: ${partner.addr || "-"}`;
 
-      // Open/Closed status
-      onValue(ref(db, `restaurants/${partner.id}/isOpen`), (snap) => {
-        const isOpen = !!snap.val();
+      onValue(ref(db, `restaurants/${partner.id}/isOpen`), (s) => {
+        const on = !!s.val();
         const btn = document.getElementById("openToggleBtn");
-        btn.textContent = isOpen ? "🟢 OPEN" : "🔴 CLOSED";
-        btn.dataset.open = isOpen ? "1" : "0";
+        btn.textContent = on ? "🟢 OPEN" : "🔴 CLOSED";
+        btn.dataset.open = on ? "1" : "0";
       });
 
-      // Menu
-      onValue(ref(db, `restaurants/${partner.id}/menu`), (snap) => {
-        const menu = snap.val() || {};
-        const arr = Object.entries(menu);
+      onValue(ref(db, `restaurants/${partner.id}/menu`), (s) => {
+        menuCache = s.val() || {};
+        const arr = Object.entries(menuCache);
+        document.getElementById("stDishes").textContent = arr.length;
         document.getElementById("menuList").innerHTML = arr.length
           ? arr.map(([id, d]) => `
             <div class="item">
               <div class="row">
                 ${d.img ? `<img src="${d.img}" class="dish-img" />` : ""}
                 <div style="font-size:13px;">
-                  <strong>${d.name}</strong> <span class="badge ${d.type === 'veg' ? 'veg' : 'nonveg'}">${d.type === 'veg' ? 'VEG' : 'NON-VEG'}</span><br>
+                  <strong>${d.name}</strong> <span class="badge ${d.type === 'veg' ? 'veg' : 'nonveg'}">${d.type === 'veg' ? 'VEG' : 'NON'}</span><br>
                   Half: ₹${d.half || "-"} | Full: ₹${d.full || "-"} | ${d.cat || "General"}
                 </div>
               </div>
               <div class="row">
-                <button class="btn ${d.inStock ? 'btn-green' : 'btn-maroon'}" onclick="toggleStock('${id}', ${!d.inStock})">${d.inStock ? 'In Stock' : 'Out'}</button>
+                <button class="btn btn-amber" onclick="editDish('${id}')">✏️</button>
+                <button class="btn ${d.inStock ? 'btn-green' : 'btn-maroon'}" onclick="toggleStock('${id}', ${!d.inStock})">${d.inStock ? 'In' : 'Out'}</button>
                 <button class="btn btn-red" onclick="deleteDish('${id}')">🗑️</button>
               </div>
             </div>`).join("")
           : `<p style="color:var(--muted); font-size:13px;">अभी कोई डिश नहीं जोड़ी गई है।</p>`;
       });
 
-      // Orders
-      onValue(ref(db, "orders"), (snap) => {
-        const all = snap.val() || {};
-        const mine = Object.entries(all).filter(([k, o]) => o && o.restaurantId === partner.id);
+      onValue(ref(db, "orders"), (s) => {
+        const mine = Object.entries(s.val() || {}).filter(([k, o]) => o && o.restaurantId === partner.id).reverse();
         const pending = mine.filter(([k, o]) => o.status === "placed");
+        const earn = mine.filter(([k, o]) => o.status === "delivered").reduce((sum, [k, o]) => sum + Number(o.total || 0), 0);
+        document.getElementById("stOrders").textContent = mine.length;
+        document.getElementById("stPending").textContent = pending.length;
+        document.getElementById("stEarn").textContent = `₹${earn}`;
+
         if (pending.length > 0 && document.getElementById("strictAlert").classList.contains("hidden")) {
           const [oid, o] = pending[0];
           startStrictAlert(
-            `ऑर्डर #${oid.slice(-5)} • ₹${o.total || 0} (${o.customerName || "Customer"})`,
+            `ऑर्डर #${oid.slice(-5)} • ₹${o.total || 0} (${o.customerName || "Customer"})\n${o.itemsText || ""}`,
             () => update(ref(db, `orders/${oid}`), { status: "preparing", acceptedAt: Date.now() }),
             () => update(ref(db, `orders/${oid}`), { status: "rejected", rejectedAt: Date.now() })
           );
         }
+
         document.getElementById("orderList").innerHTML = mine.length
           ? mine.map(([id, o]) => `
             <div class="item">
               <div style="font-size:13px;">
-                <strong>#${id.slice(-5)} • ₹${o.total || 0}</strong> (${o.status})<br>
+                <strong>#${id.slice(-5)} • ₹${o.total || 0}</strong> (${o.status.toUpperCase()})<br>
                 ${o.customerName || ""} | ${o.itemsText || ""}
+                ${o.note ? `<br><small style="color:var(--maroon);">नोट: ${o.note}</small>` : ""}
               </div>
               <div class="row">
                 ${o.status === "placed" ? `<button class="btn btn-green" onclick="setOrder('${id}','preparing')">Accept</button><button class="btn btn-red" onclick="setOrder('${id}','rejected')">Reject</button>` : ""}
                 ${o.status === "preparing" ? `<button class="btn btn-gold" onclick="setOrder('${id}','ready')">Ready</button>` : ""}
               </div>
             </div>`).join("")
-          : `<p style="color:var(--muted); font-size:13px;">अभी कोई नया ऑर्डर नहीं है।</p>`;
+          : `<p style="color:var(--muted); font-size:13px;">अभी कोई ऑर्डर नहीं है।</p>`;
       });
 
-      // KYC status
-      onValue(ref(db, `kyc_requests/rest_${partner.id}`), (snap) => {
-        const k = snap.val();
+      onValue(ref(db, `kyc_requests/rest_${partner.id}`), (s) => {
+        const k = s.val();
         if (k) document.getElementById("kycStatusTxt").textContent = `KYC स्थिति: ${k.status.toUpperCase()} (FSSAI: ${k.docNo})`;
       });
     }
@@ -324,38 +435,63 @@
       const btn = document.getElementById("openToggleBtn");
       update(ref(db, `restaurants/${partner.id}`), { isOpen: btn.dataset.open !== "1" });
     };
-    window.saveDish = async () => {
-      const name = document.getElementById("dishName").value.trim();
-      if (!name) return alert("डिश का नाम लिखें।");
-      const file = document.getElementById("dishPhoto").files[0];
-      const img = await compressImage(file);
-      await push(ref(db, `restaurants/${partner.id}/menu`), {
-        name,
-        half: Number(document.getElementById("dishHalf").value) || 0,
-        full: Number(document.getElementById("dishFull").value) || 0,
-        type: document.getElementById("dishType").value,
-        cat: document.getElementById("dishCat").value.trim() || "General",
-        img,
-        inStock: true,
-        createdAt: Date.now()
-      });
+    window.editDish = (id) => {
+      const d = menuCache[id];
+      if (!d) return;
+      document.getElementById("editDishId").value = id;
+      document.getElementById("dishName").value = d.name || "";
+      document.getElementById("dishHalf").value = d.half || "";
+      document.getElementById("dishFull").value = d.full || "";
+      document.getElementById("dishType").value = d.type || "veg";
+      document.getElementById("dishCat").value = d.cat || "Biryani";
+      document.getElementById("dishFormTitle").textContent = "✏️ डिश एडिट करें";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+    };
+    window.resetDishForm = () => {
+      document.getElementById("editDishId").value = "";
       document.getElementById("dishName").value = "";
       document.getElementById("dishHalf").value = "";
       document.getElementById("dishFull").value = "";
       document.getElementById("dishPhoto").value = "";
+      document.getElementById("dishFormTitle").textContent = "🍽️ नई डिश जोड़ें (Auto-compress 50–80 KB)";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+    };
+    window.saveDish = async () => {
+      const name = document.getElementById("dishName").value.trim();
+      if (!name) return alert("डिश का नाम लिखें।");
+      const editId = document.getElementById("editDishId").value;
+      const file = document.getElementById("dishPhoto").files[0];
+      const payload = {
+        name,
+        half: Number(document.getElementById("dishHalf").value) || 0,
+        full: Number(document.getElementById("dishFull").value) || 0,
+        type: document.getElementById("dishType").value,
+        cat: document.getElementById("dishCat").value,
+        updatedAt: Date.now()
+      };
+      if (file) payload.img = await compressImage(file);
+      if (editId) {
+        await update(ref(db, `restaurants/${partner.id}/menu/${editId}`), payload);
+      } else {
+        payload.inStock = true; payload.createdAt = Date.now();
+        await push(ref(db, `restaurants/${partner.id}/menu`), payload);
+      }
+      resetDishForm();
       document.getElementById("dishMsg").textContent = "✅ डिश सेव हो गई!";
       setTimeout(() => document.getElementById("dishMsg").textContent = "", 2500);
     };
     window.toggleStock = (id, inStock) => update(ref(db, `restaurants/${partner.id}/menu/${id}`), { inStock });
     window.deleteDish = (id) => { if (confirm("इस डिश को हटाएँ?")) remove(ref(db, `restaurants/${partner.id}/menu/${id}`)); };
     window.setOrder = (id, status) => update(ref(db, `orders/${id}`), { status });
-    window.submitKyc = () => {
+    window.submitKyc = async () => {
       const docNo = document.getElementById("fssaiNo").value.trim();
       const expiry = document.getElementById("fssaiExp").value;
+      const file = document.getElementById("fssaiDoc").files[0];
       if (!docNo) return alert("FSSAI नंबर लिखें।");
-      set(ref(db, `kyc_requests/rest_${partner.id}`), {
+      const docImg = file ? await compressImage(file) : "";
+      await set(ref(db, `kyc_requests/rest_${partner.id}`), {
         name: partner.name, phone: partner.phone, type: "Restaurant (FSSAI)",
-        docNo, expiry, status: "pending", submittedAt: Date.now()
+        docNo, expiry, docImg, status: "pending", submittedAt: Date.now()
       });
     };
 
