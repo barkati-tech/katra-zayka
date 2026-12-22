@@ -16,18 +16,22 @@ jobs:
           - name: "Katra Zayka"
             id: "com.barkatitech.katrazayka"
             file: "customer.html"
+            icon: "icon-customer.png"
             apk: "katra-zayka-customer.apk"
           - name: "Katra Zayka Partner"
             id: "com.barkatitech.katrazayka.partner"
             file: "partner.html"
+            icon: "icon-partner.png"
             apk: "katra-zayka-partner.apk"
           - name: "Katra Zayka Rider"
             id: "com.barkatitech.katrazayka.rider"
             file: "rider.html"
+            icon: "icon-rider.png"
             apk: "katra-zayka-rider.apk"
           - name: "Katra Zayka Admin"
             id: "com.barkatitech.katrazayka.admin"
             file: "admin.html"
+            icon: "icon-admin.png"
             apk: "katra-zayka-admin.apk"
 
     steps:
@@ -45,7 +49,7 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Init Capacitor v6 & Build APK
+      - name: Init Capacitor v6, Apply Icon & Build APK
         run: |
           mkdir -p www
           cp "${{ matrix.file }}" www/index.html
@@ -55,6 +59,13 @@ jobs:
 
           npx cap init "${{ matrix.name }}" "${{ matrix.id }}" --web-dir www
           npx cap add android
+
+          # अगर आइकॉन फ़ाइल मौजूद है तो Capacitor Assets से Android आइकॉन जनरेट करें
+          if [ -f "${{ matrix.icon }}" ]; then
+            mkdir -p assets
+            cp "${{ matrix.icon }}" assets/icon.png
+            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0f5132'
+          fi
 
           # AndroidManifest.xml में GPS, Camera, Media, Notifications और Vibration परमिशन्स जोड़ना
           MANIFEST="android/app/src/main/AndroidManifest.xml"
