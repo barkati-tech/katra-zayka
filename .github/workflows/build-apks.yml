@@ -1,26 +1,34 @@
 name: Build Katra Zayka APKs
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ "main" ]
-    paths:
-      - "customer.html"
-      - "partner.html"
-      - "rider.html"
-      - "admin.html"
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
-        app:
-          - { name: "Katra Zayka", id: "com.fareed.katrazayka", file: "customer.html", out: "KatraZayka-Customer" }
-          - { name: "Katra Zayka Partner", id: "com.fareed.katrazaykapartner", file: "partner.html", out: "KatraZayka-Partner" }
-          - { name: "Katra Zayka Rider", id: "com.fareed.katrazaykarider", file: "rider.html", out: "KatraZayka-Rider" }
-          - { name: "Katra Zayka Admin", id: "com.fareed.katrazaykaadmin", file: "admin.html", out: "KatraZayka-Admin" }
+        include:
+          - name: "Katra Zayka"
+            id: "com.barkatitech.katrazayka"
+            file: "customer.html"
+            apk: "katra-zayka-customer.apk"
+          - name: "Katra Zayka Partner"
+            id: "com.barkatitech.katrazayka.partner"
+            file: "partner.html"
+            apk: "katra-zayka-partner.apk"
+          - name: "Katra Zayka Rider"
+            id: "com.barkatitech.katrazayka.rider"
+            file: "rider.html"
+            apk: "katra-zayka-rider.apk"
+          - name: "Katra Zayka Admin"
+            id: "com.barkatitech.katrazayka.admin"
+            file: "admin.html"
+            apk: "katra-zayka-admin.apk"
 
     steps:
       - name: Checkout repository
@@ -29,33 +37,41 @@ jobs:
       - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: 20
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
-          distribution: "temurin"
-          java-version: "21"
-
-      - name: Prepare Web App
-        run: |
-          mkdir -p www
-          cp "${{ matrix.app.file }}" www/index.html
+          distribution: 'temurin'
+          java-version: '21'
 
       - name: Init Capacitor v6 & Build APK
         run: |
+          mkdir -p www
+          cp "${{ matrix.file }}" www/index.html
+
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "${{ matrix.app.name }}" "${{ matrix.app.id }}" --web-dir=www
+
+          npx cap init "${{ matrix.name }}" "${{ matrix.id }}" --web-dir www
           npx cap add android
+
+          # AndroidManifest.xml में GPS, Camera, Media, Notifications और Vibration परमिशन्स जोड़ना
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's|<application|<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <application|g' "$MANIFEST"
+
+          # UPI और Google Maps जैसी बाहरी ऐप्स को खोलने की अनुमति (queries)
+          sed -i 's|</manifest>|    <queries>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="upi" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="geo" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="https" />\n        </intent>\n    </queries>\n</manifest>|g' "$MANIFEST"
+
           npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk "../${{ matrix.app.out }}.apk"
+
+          mv app/build/outputs/apk/debug/app-debug.apk "../${{ matrix.apk }}"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.app.out }}
-          path: ${{ matrix.app.out }}.apk
+          name: ${{ matrix.apk }}
+          path: ${{ matrix.apk }}
