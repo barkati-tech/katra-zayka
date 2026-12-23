@@ -64,7 +64,7 @@ jobs:
           npx cap init "${{ matrix.name }}" "${{ matrix.id }}" --web-dir www
           npx cap add android
 
-          # आइकॉन को अपने-आप ढूँढें (स्पेस या बड़े-छोटे अक्षरों की समस्या से बचने के लिए)
+          # आइकॉन को अपने-आप ढूँढें और लागू करें
           ICON_FILE=$(find . -maxdepth 3 -type f -iname "*${{ matrix.icon }}*" | head -n 1)
           if [ -n "$ICON_FILE" ]; then
             echo "=== Found & Applying icon: $ICON_FILE ==="
@@ -75,6 +75,22 @@ jobs:
             echo "ERROR: Icon file not found -> ${{ matrix.icon }}"
             ls -la
             exit 1
+          fi
+
+          # स्थायी (Fixed) Debug Keystore सेट करें ताकि बार-बार package conflict न आए
+          if [ -f "fixed-debug.keystore" ]; then
+            echo "=== Using existing fixed-debug.keystore ==="
+            mkdir -p "$HOME/.android"
+            cp fixed-debug.keystore "$HOME/.android/debug.keystore"
+          else
+            echo "=== Generating deterministic fixed-debug.keystore ==="
+            mkdir -p "$HOME/.android"
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Katra Zayka,OU=Barkati Tech,O=Barkati Tech,L=Katra,S=UP,C=IN"
+            cp "$HOME/.android/debug.keystore" fixed-debug.keystore
           fi
 
           # AndroidManifest.xml में GPS, Camera, Media, Notifications और Vibration परमिशन्स जोड़ना
@@ -96,3 +112,10 @@ jobs:
         with:
           name: ${{ matrix.apk }}
           path: ${{ matrix.apk }}
+
+      - name: Upload Fixed Keystore (first time only)
+        if: matrix.apk == 'katra-zayka-customer.apk' && hashFiles('fixed-debug.keystore') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fixed-debug-keystore
+          path: fixed-debug.keystore
