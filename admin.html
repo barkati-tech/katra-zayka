@@ -35,6 +35,85 @@
     #imgModal img { max-width:95%; max-height:78vh; border-radius:10px; border:2px solid var(--gold); }
   </style>
 </head>
+  <!-- === Background Local Notification & Continuous Alarm Engine === -->
+<script>
+(function() {
+  let kzAlarmTimer = null;
+  let kzAudioCtx = null;
+
+  // पहली बार ऐप खुलते ही नोटिफिकेशन परमिशन माँगना
+  async function initKzNotifications() {
+    try {
+      const LN = window.Capacitor?.Plugins?.LocalNotifications;
+      if (LN) {
+        await LN.requestPermissions();
+      } else if ("Notification" in window && Notification.permission !== "granted") {
+        Notification.requestPermission();
+      }
+    } catch (e) { console.log("Notif init:", e); }
+  }
+
+  // तेज़ बीप/रिंगटोन बजाना
+  function playKzTone() {
+    try {
+      if (!kzAudioCtx) kzAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (kzAudioCtx.state === "suspended") kzAudioCtx.resume();
+      const osc = kzAudioCtx.createOscillator();
+      const gain = kzAudioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(880, kzAudioCtx.currentTime);
+      osc.frequency.setValueAtTime(1100, kzAudioCtx.currentTime + 0.18);
+      gain.gain.setValueAtTime(0.6, kzAudioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, kzAudioCtx.currentTime + 0.55);
+      osc.connect(gain); gain.connect(kzAudioCtx.destination);
+      osc.start(); osc.stop(kzAudioCtx.currentTime + 0.6);
+      if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+    } catch (e) {}
+  }
+
+  // नोटिफिकेशन पैनल + लगातार रिंग शुरू करना
+  window.triggerKzAlert = async function(title, body, continuous = false) {
+    try {
+      const LN = window.Capacitor?.Plugins?.LocalNotifications;
+      if (LN) {
+        await LN.schedule({
+          notifications: [{
+            id: Math.floor(Date.now() % 100000),
+            title: title || "Katra Zayka Alert",
+            body: body || "नया अपडेट आया है!",
+            schedule: { at: new Date(Date.now() + 200) },
+            smallIcon: "ic_launcher"
+          }]
+        });
+      } else if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body });
+      }
+    } catch (e) {}
+
+    playKzTone();
+    if (continuous) {
+      if (kzAlarmTimer) clearInterval(kzAlarmTimer);
+      kzAlarmTimer = setInterval(playKzTone, 1400);
+    }
+  };
+
+  // Accept/Reject या OK दबाने पर रिंग बंद करना
+  window.stopKzAlert = function() {
+    if (kzAlarmTimer) {
+      clearInterval(kzAlarmTimer);
+      kzAlarmTimer = null;
+    }
+    if (navigator.vibrate) navigator.vibrate(0);
+  };
+
+  window.addEventListener("load", () => setTimeout(initKzNotifications, 1200));
+  document.addEventListener("click", () => {
+    if (!kzAudioCtx) {
+      try { kzAudioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+    }
+  }, { once: true });
+})();
+</script>
 <body>
   <div id="actionPopup" class="popup-overlay hidden" onclick="this.classList.add('hidden')">
     <div class="popup-card" onclick="event.stopPropagation()">
