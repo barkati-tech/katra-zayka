@@ -113,6 +113,16 @@ jobs:
           mkdir -p www
           cp "${{ matrix.file }}" www/index.html
 
+          # Auto Version Logic: 1 -> 2 -> 3 -> 4 (Resets 45/46 back to 1)
+          CURRENT_FB_VER=$(curl -s "https://katra-zayka-default-rtdb.asia-southeast1.firebasedatabase.app/app_updates/${{ matrix.key }}/versionCode.json" || echo "null")
+          if [ "$CURRENT_FB_VER" = "null" ] || [ -z "$CURRENT_FB_VER" ] || [ "$CURRENT_FB_VER" -ge 10 ] 2>/dev/null; then
+            NEXT_VER=1
+          else
+            NEXT_VER=$((CURRENT_FB_VER + 1))
+          fi
+          echo "NEXT_VER=$NEXT_VER" >> $GITHUB_ENV
+          sed -i "s/const KZ_CURRENT_VERSION = [0-9.]*;/const KZ_CURRENT_VERSION = ${NEXT_VER};/g" www/index.html
+
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
           npm install -D @capacitor/assets
@@ -172,7 +182,7 @@ jobs:
           gh release upload "$TAG" "${{ matrix.apk }}" --clobber
 
           DIRECT_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/${{ matrix.apk }}"
-          VER="${{ github.run_number }}"
+          VER="${{ env.NEXT_VER }}"
 
           curl -X PUT \
             -H "Content-Type: application/json" \
