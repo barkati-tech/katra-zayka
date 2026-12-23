@@ -51,20 +51,28 @@ jobs:
 
       - name: Init Capacitor v6, Apply Icon & Build APK
         run: |
+          echo "=== Repository Files ==="
+          ls -la
+
           mkdir -p www
           cp "${{ matrix.file }}" www/index.html
 
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install -D @capacitor/assets
 
           npx cap init "${{ matrix.name }}" "${{ matrix.id }}" --web-dir www
           npx cap add android
 
-          # अगर आइकॉन फ़ाइल मौजूद है तो Capacitor Assets से Android आइकॉन जनरेट करें
+          # आइकॉन जाँच और जनरेशन (न मिलने पर तुरंत एरर दिखाएगा)
           if [ -f "${{ matrix.icon }}" ]; then
+            echo "=== Applying icon: ${{ matrix.icon }} ==="
             mkdir -p assets
             cp "${{ matrix.icon }}" assets/icon.png
-            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0f5132'
+            npx capacitor-assets generate --android --iconBackgroundColor '#0f5132'
+          else
+            echo "ERROR: Icon file not found -> ${{ matrix.icon }}"
+            exit 1
           fi
 
           # AndroidManifest.xml में GPS, Camera, Media, Notifications और Vibration परमिशन्स जोड़ना
