@@ -3,329 +3,530 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Katra Zayka — Master Admin Panel | Barkati Tech</title>
+  <title>Katra Zayka Admin — Control Panel</title>
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <!-- PDF & Excel Export Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style>
-    :root { --navy:#0b1f3a; --navy-light:#132d52; --gold:#d4af37; --bg:#f4f6fa; --card:#fff; --text:#1c2431; --muted:#5d6b82; --border:#dfe6f0; --green:#16a34a; --red:#dc2626; --amber:#d97706; --blue:#2563eb; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:30px; }
-    header { background:linear-gradient(125deg,var(--navy),#061326); color:#fff; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; border-bottom:3px solid var(--gold); position:sticky; top:0; z-index:30; gap:8px; }
-    .container { max-width:1020px; margin:0 auto; padding:12px; }
-    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; margin-bottom:12px; }
-    .stat { background:var(--navy); color:#fff; padding:10px; border-radius:11px; border-bottom:3px solid var(--gold); text-align:center; }
-    .stat b { font-size:18px; color:var(--gold); display:block; } .stat span { font-size:11px; }
-    .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; }
-    .tab-btn { border:1px solid var(--navy); background:#fff; color:var(--navy); padding:8px 11px; border-radius:8px; font-weight:600; font-size:12px; white-space:nowrap; cursor:pointer; }
-    .tab-btn.active { background:var(--navy); color:var(--gold); }
-    .card { background:var(--card); border-radius:13px; padding:14px; margin-bottom:12px; box-shadow:0 2px 10px rgba(11,31,58,.08); border-top:3px solid var(--navy); }
-    input,select { width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; margin-bottom:8px; }
-    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    button.btn,a.btn { padding:8px 12px; border:none; border-radius:8px; font-weight:600; cursor:pointer; font-size:12px; display:inline-flex; align-items:center; justify-content:center; gap:5px; text-decoration:none; }
-    .btn-gold { background:var(--gold); color:var(--navy); } .btn-navy { background:var(--navy); color:#fff; }
-    .btn-green { background:var(--green); color:#fff; } .btn-red { background:var(--red); color:#fff; }
-    .btn-amber { background:var(--amber); color:#fff; } .btn-blue { background:var(--blue); color:#fff; }
-    .lang-btn { background:rgba(255,255,255,.15); color:#fff; border:1px solid var(--gold); padding:4px 8px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer; }
-    .row { display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
-    .item { border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:#fafcff; }
-    .doc-thumb { width:68px; height:68px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1; cursor:pointer; }
-    .hidden { display:none !important; }
-    #loginScreen { position:fixed; inset:0; background:linear-gradient(160deg,var(--navy),#040d1a); display:flex; align-items:center; justify-content:center; z-index:60; padding:16px; }
-    .login-box { background:#fff; width:100%; max-width:360px; padding:24px; border-radius:16px; border-top:5px solid var(--gold); text-align:center; }
-    .popup-overlay,#imgModal { position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:120; display:flex; align-items:center; justify-content:center; padding:16px; flex-direction:column; }
-    .popup-card { background:#fff; width:100%; max-width:340px; border-radius:16px; padding:20px; text-align:center; border-top:5px solid var(--navy); }
-    #imgModal img { max-width:95%; max-height:78vh; border-radius:10px; border:2px solid var(--gold); }
+    :root {
+      --primary: #0f5132;
+      --accent: #e65c00;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --text: #1c2421;
+      --muted: #66736e;
+      --border: #dfe5e2;
+      --danger: #dc3545;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    header {
+      background: linear-gradient(135deg, var(--primary), #198754);
+      color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    header h1 { font-size: 1.12rem; letter-spacing: 0.3px; }
+    header small { display: block; font-size: 0.72rem; opacity: 0.9; }
+    .container { padding: 12px; max-width: 780px; margin: auto; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px;
+      border: 1px solid var(--border); box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    /* Clickable Dashboard Cards */
+    .dash-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    @media (min-width: 600px) { .dash-grid { grid-template-columns: repeat(3, 1fr); } }
+    .dash-card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 14px 12px; text-align: center; cursor: pointer; transition: 0.15s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .dash-card:hover, .dash-card:active {
+      border-color: var(--primary); background: #eff8f3; transform: translateY(-1px);
+    }
+    .dash-card strong { display: block; font-size: 1.35rem; color: var(--primary); margin-bottom: 2px; }
+    .dash-card span { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .dash-card small { display: block; font-size: 0.68rem; color: var(--accent); margin-top: 4px; font-weight: 700; }
+    .btn {
+      width: 100%; padding: 11px; border: none; border-radius: 10px; font-weight: 700;
+      font-size: 0.9rem; cursor: pointer; background: var(--primary); color: #fff;
+      transition: 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-accent { background: var(--accent); }
+    .btn-danger { background: var(--danger); }
+    .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-sm { padding: 7px 12px; font-size: 0.8rem; width: auto; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 0.72rem;
+      font-weight: 700; background: #e9f5ee; color: var(--primary);
+    }
+    .badge-warn { background: #fff3e6; color: var(--accent); border: 1px solid var(--accent); }
+    .badge-danger { background: #fdecea; color: var(--danger); }
+    .export-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 999;
+      display: none; align-items: center; justify-content: center; padding: 12px;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 680px; border-radius: 16px;
+      padding: 16px; max-height: 90vh; overflow-y: auto;
+    }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { border: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+    th { background: var(--primary); color: #fff; white-space: nowrap; }
+    .perm-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px; background: #f8faf9; border-radius: 10px; margin-bottom: 8px;
+      border: 1px solid var(--border);
+    }
+    .order-item {
+      border-left: 4px solid var(--primary); padding: 10px; margin-bottom: 10px;
+      background: #fafcfb; border-radius: 10px; border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .order-item.verify { border-left-color: var(--accent); background: #fffaf5; }
+    .ss-thumb { max-width: 100%; max-height: 220px; border-radius: 8px; margin-top: 6px; border: 1px solid var(--border); }
+    .hidden { display: none !important; }
+    .input {
+      width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--border);
+      font-size: 0.88rem; margin-top: 6px; margin-bottom: 10px;
+    }
   </style>
 </head>
-  <!-- === Background Local Notification & Continuous Alarm Engine === -->
-<script>
-(function() {
-  let kzAlarmTimer = null;
-  let kzAudioCtx = null;
-
-  // पहली बार ऐप खुलते ही नोटिफिकेशन परमिशन माँगना
-  async function initKzNotifications() {
-    try {
-      const LN = window.Capacitor?.Plugins?.LocalNotifications;
-      if (LN) {
-        await LN.requestPermissions();
-      } else if ("Notification" in window && Notification.permission !== "granted") {
-        Notification.requestPermission();
-      }
-    } catch (e) { console.log("Notif init:", e); }
-  }
-
-  // तेज़ बीप/रिंगटोन बजाना
-  function playKzTone() {
-    try {
-      if (!kzAudioCtx) kzAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (kzAudioCtx.state === "suspended") kzAudioCtx.resume();
-      const osc = kzAudioCtx.createOscillator();
-      const gain = kzAudioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(880, kzAudioCtx.currentTime);
-      osc.frequency.setValueAtTime(1100, kzAudioCtx.currentTime + 0.18);
-      gain.gain.setValueAtTime(0.6, kzAudioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, kzAudioCtx.currentTime + 0.55);
-      osc.connect(gain); gain.connect(kzAudioCtx.destination);
-      osc.start(); osc.stop(kzAudioCtx.currentTime + 0.6);
-      if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
-    } catch (e) {}
-  }
-
-  // नोटिफिकेशन पैनल + लगातार रिंग शुरू करना
-  window.triggerKzAlert = async function(title, body, continuous = false) {
-    try {
-      const LN = window.Capacitor?.Plugins?.LocalNotifications;
-      if (LN) {
-        await LN.schedule({
-          notifications: [{
-            id: Math.floor(Date.now() % 100000),
-            title: title || "Katra Zayka Alert",
-            body: body || "नया अपडेट आया है!",
-            schedule: { at: new Date(Date.now() + 200) },
-            smallIcon: "ic_launcher"
-          }]
-        });
-      } else if ("Notification" in window && Notification.permission === "granted") {
-        new Notification(title, { body });
-      }
-    } catch (e) {}
-
-    playKzTone();
-    if (continuous) {
-      if (kzAlarmTimer) clearInterval(kzAlarmTimer);
-      kzAlarmTimer = setInterval(playKzTone, 1400);
-    }
-  };
-
-  // Accept/Reject या OK दबाने पर रिंग बंद करना
-  window.stopKzAlert = function() {
-    if (kzAlarmTimer) {
-      clearInterval(kzAlarmTimer);
-      kzAlarmTimer = null;
-    }
-    if (navigator.vibrate) navigator.vibrate(0);
-  };
-
-  window.addEventListener("load", () => setTimeout(initKzNotifications, 1200));
-  document.addEventListener("click", () => {
-    if (!kzAudioCtx) {
-      try { kzAudioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
-    }
-  }, { once: true });
-})();
-</script>
 <body>
-  <div id="actionPopup" class="popup-overlay hidden" onclick="this.classList.add('hidden')">
-    <div class="popup-card" onclick="event.stopPropagation()">
-      <div id="popIcon" style="font-size:38px;">✅</div>
-      <h3 id="popTitle" style="margin:6px 0;color:var(--navy);">सफल!</h3>
-      <p id="popMsg" style="font-size:13px;color:var(--muted);margin:0 0 12px;white-space:pre-line;"></p>
-      <button class="btn btn-navy" style="width:100%;" onclick="document.getElementById('actionPopup').classList.add('hidden')">ठीक है</button>
+
+  <!-- First-Time Permission Setup Screen -->
+  <div id="permissionOverlay" class="overlay">
+    <div class="modal" style="max-width:480px;">
+      <h2 style="color:var(--primary); margin-bottom:6px;">🔐 ज़रूरी अनुमतियाँ (Permissions)</h2>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">
+        नए ऑनलाइन पेमेंट वेरिफिकेशन (UTR/स्क्रीनशॉट) के फ़्लैश पॉप-अप अलर्ट और रिंगटोन के लिए अनुमति दें:
+      </p>
+      <div class="perm-row">
+        <div><strong>🔔 Notifications & Urgent Alerts</strong><br><small style="color:var(--muted)">बैकग्राउंड पेमेंट वेरिफिकेशन अलर्ट के लिए</small></div>
+        <span id="pNotifStatus" class="badge">Pending</span>
+      </div>
+      <div class="perm-row">
+        <div><strong>🔋 Background Running</strong><br><small style="color:var(--muted)">App Info → Battery → Unrestricted चुनें</small></div>
+        <span class="badge">Guide</span>
+      </div>
+      <button class="btn" onclick="grantAllPermissions()">✅ Allow All Permissions (अनुमति दें)</button>
+      <button class="btn btn-outline" style="margin-top:8px;" onclick="closePermissionScreen()">बाद में करें (Skip)</button>
     </div>
   </div>
-  <div id="imgModal" class="hidden" onclick="this.classList.add('hidden')"><img id="imgModalSrc"/><button class="btn btn-gold" style="margin-top:10px;">बंद करें</button></div>
 
-  <div id="loginScreen">
-    <div class="login-box">
-      <h2 style="color:var(--navy);margin:0 0 6px;">Katra Zayka Admin</h2>
-      <p style="color:var(--muted);font-size:12px;margin:0 0 14px;">Master Control • Barkati Tech</p>
-      <input type="password" id="adminPinInput" placeholder="Admin PIN (डिफ़ॉल्ट: 1234)" inputmode="numeric" />
-      <button class="btn btn-navy" style="width:100%;padding:11px;" onclick="loginAdmin()">🔐 लॉगिन करें</button>
+  <!-- Dashboard Details Modal (Opens when clicking any Dashboard Card) -->
+  <div id="detailModal" class="overlay">
+    <div class="modal">
+      <div class="row">
+        <h3 id="detailTitle" style="color:var(--primary);">विवरण</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeDetailModal()">✖ बंद करें</button>
+      </div>
+      <div id="detailBody" style="margin-top:10px;"></div>
     </div>
   </div>
 
   <header>
-    <div><h1 style="margin:0;font-size:17px;color:var(--gold);">Katra Zayka Admin</h1><small id="connStatus">🔴 Connecting...</small></div>
-    <div class="row"><button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button><button class="btn btn-gold" onclick="logoutAdmin()">Logout</button></div>
+    <div>
+      <h1>👑 Katra Zayka Admin</h1>
+      <small>by Barkati Tech • मास्टर कंट्रोल पैनल</small>
+    </div>
+    <button class="btn btn-sm" style="background:rgba(255,255,255,0.2); border:1px solid #fff;" onclick="openPermissionScreen()">🔐 Perm</button>
   </header>
 
   <div class="container">
-    <div class="stats-grid">
-      <div class="stat"><b id="stRev">₹0</b><span>कुल रेवेन्यू</span></div>
-      <div class="stat"><b id="stComm">₹0</b><span>Admin कमीशन</span></div>
-      <div class="stat"><b id="stPayWait">0</b><span>पेंडिंग पेमेंट</span></div>
-      <div class="stat"><b id="stOrders">0</b><span>कुल ऑर्डर</span></div>
-      <div class="stat"><b id="stOtp">0</b><span>पेंडिंग OTP</span></div>
-      <div class="stat"><b id="stKyc">0</b><span>पेंडिंग KYC</span></div>
+    <!-- Export All Data Buttons (PDF & Excel with Company Logo & Header) -->
+    <div class="export-bar">
+      <button class="btn btn-accent" onclick="exportAdminPDF()">📄 Full PDF रिपोर्ट</button>
+      <button class="btn" onclick="exportAdminExcel()">📊 Full Excel (.xlsx)</button>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="showTab('tabVerifyPay',this)">💳 पेमेंट वेरिफाई</button>
-      <button class="tab-btn" onclick="showTab('tabWallets',this)">💰 वॉलेट / सेटलमेंट</button>
-      <button class="tab-btn" onclick="showTab('tabOtp',this)">📲 WhatsApp OTP</button>
-      <button class="tab-btn" onclick="showTab('tabKyc',this)">📄 KYC व्यूअर</button>
-      <button class="tab-btn" onclick="showTab('tabOrders',this)">🧾 सभी ऑर्डर्स</button>
-      <button class="tab-btn" onclick="showTab('tabUsers',this)">👥 यूज़र्स / ब्लॉक</button>
-      <button class="tab-btn" onclick="showTab('tabSettings',this)">⚙️ रेट व Admin बैंक</button>
-      <button class="tab-btn" onclick="showTab('tabBackup',this)">💾 बैकअप</button>
-    </div>
-
-    <!-- UTR VERIFICATION TAB -->
-    <div id="tabVerifyPay" class="card">
-      <h2 style="margin:0 0 8px;color:var(--navy);">💳 ऑनलाइन पेमेंट (UTR) वेरिफिकेशन</h2>
-      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">UTR वेरिफाई करके <strong>Approve</strong> दबाते ही ऑर्डर अपने-आप <strong>placed</strong> होकर रेस्टोरेंट और राइडर दोनों के पास चला जाएगा।</p>
-      <div id="verifyPayList"></div>
-    </div>
-
-    <div id="tabWallets" class="card hidden">
-      <h2 style="margin:0 0 8px;color:var(--navy);">🏪 रेस्टोरेंट पेआउट वॉलेट</h2>
-      <div id="restWalletList"></div>
-      <hr style="border:none;border-top:1px solid #eee;margin:12px 0;">
-      <h2 style="margin:0 0 8px;color:var(--navy);">🛵 राइडर वॉलेट व COD माइनस बैलेंस</h2>
-      <div id="riderWalletList"></div>
-    </div>
-
-    <div id="tabOtp" class="card hidden">
-      <h2 style="margin:0 0 8px;color:var(--navy);">📲 WhatsApp OTP जेनरेटर</h2>
-      <div class="row" style="margin-bottom:8px;"><input type="tel" id="manualPhone" placeholder="मोबाइल नंबर (10 अंक)" style="flex:1;margin:0;"/><button class="btn btn-green" onclick="generateManualOtp()">OTP भेजें</button></div>
-      <div id="otpList"></div>
-    </div>
-
-    <div id="tabKyc" class="card hidden"><h2 style="margin:0 0 8px;color:var(--navy);">📄 KYC अप्रूवल</h2><div id="kycList"></div></div>
-    <div id="tabOrders" class="card hidden"><h2 style="margin:0 0 8px;color:var(--navy);">🧾 सभी ऑर्डर्स</h2><div id="orderList"></div></div>
-    <div id="tabUsers" class="card hidden"><h2 style="margin:0 0 8px;color:var(--navy);">👥 यूज़र्स / ब्लॉक</h2><div id="userList"></div></div>
-
-    <div id="tabSettings" class="card hidden">
-      <h2 style="margin:0 0 8px;color:var(--navy);">⚙️ रेट स्लैब्स व Admin पेमेंट रिसीव डिटेल्स</h2>
-      <div class="grid2">
-        <div><label style="font-size:12px;">कमीशन %</label><input type="number" id="setComm" value="10" /></div>
-        <div><label style="font-size:12px;">मिनिमम कमीशन (₹)</label><input type="number" id="setMinComm" value="15" /></div>
-        <div><label style="font-size:12px;">बेस डिलीवरी चार्ज (₹)</label><input type="number" id="setBaseDel" value="20" /></div>
-        <div><label style="font-size:12px;">राइडर COD लिमिट (₹)</label><input type="number" id="setCodLimit" value="1500" /></div>
+    <!-- Clickable Dashboard Cards -->
+    <div class="dash-grid">
+      <div class="dash-card" onclick="openDashboardDetail('all')">
+        <strong id="dTotalOrders">0</strong>
+        <span>कुल ऑर्डर (Total)</span>
+        <small>देखने के लिए क्लिक करें →</small>
       </div>
-      <h3 style="margin:8px 0 4px;font-size:14px;color:var(--navy);">Admin UPI / QR / बैंक (कस्टमर व राइडर को दिखेगा)</h3>
-      <input type="text" id="aUpi" placeholder="Admin UPI ID (जैसे admin@ybl)" />
-      <input type="text" id="aBank" placeholder="बैंक का नाम" />
-      <div class="grid2"><input type="text" id="aAc" placeholder="अकाउंट नंबर" /><input type="text" id="aIfsc" placeholder="IFSC कोड" /></div>
-      <input type="file" id="aQr" accept="image/*" />
-      <input type="password" id="setNewPin" placeholder="नया Admin PIN (वैकल्पिक)" />
-      <button class="btn btn-navy" onclick="saveSettings()">💾 सभी सेटिंग्स सेव करें</button>
+      <div class="dash-card" onclick="openDashboardDetail('today')">
+        <strong id="dTodayOrders">0</strong>
+        <span>आज के ऑर्डर (Today)</span>
+        <small>देखने के लिए क्लिक करें →</small>
+      </div>
+      <div class="dash-card" onclick="openDashboardDetail('verify')">
+        <strong id="dPendingPay" style="color:var(--accent);">0</strong>
+        <span>💳 पेमेंट वेरिफाई</span>
+        <small>Approve / Reject करें →</small>
+      </div>
+      <div class="dash-card" onclick="openDashboardDetail('active')">
+        <strong id="dActiveOrders">0</strong>
+        <span>चालू / रास्ते में</span>
+        <small>देखने के लिए क्लिक करें →</small>
+      </div>
+      <div class="dash-card" onclick="openDashboardDetail('delivered')">
+        <strong id="dDelivered">0</strong>
+        <span>डिलीवर किए गए</span>
+        <small>देखने के लिए क्लिक करें →</small>
+      </div>
+      <div class="dash-card" onclick="openDashboardDetail('revenue')">
+        <strong id="dRevenue">₹0</strong>
+        <span>कुल बिक्री (Revenue)</span>
+        <small>हिसाब देखें →</small>
+      </div>
     </div>
 
-    <div id="tabBackup" class="card hidden">
-      <h2 style="margin:0 0 8px;color:var(--navy);">💾 डेटाबेस बैकअप व CSV</h2>
-      <div class="row"><button class="btn btn-navy" onclick="downloadJsonBackup()">⬇️ JSON बैकअप</button><button class="btn btn-gold" onclick="downloadOrdersCsv()">📊 CSV रिपोर्ट</button></div>
+    <!-- Urgent Payment Verification Section -->
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <h3 style="font-size:1rem;">💳 पेंडिंग पेमेंट वेरिफिकेशन (UTR / स्क्रीनशॉट)</h3>
+        <span class="badge badge-warn" id="pendingBadge">0 Pending</span>
+      </div>
+      <div id="verifyList">
+        <p style="color:var(--muted); font-size:0.86rem;">कोई पेंडिंग पेमेंट नहीं है।</p>
+      </div>
+    </div>
+
+    <!-- Recent Orders Quick View -->
+    <div class="card">
+      <div class="row" style="margin-bottom:6px;">
+        <h3 style="font-size:1rem;">📋 हाल के सभी ऑर्डर</h3>
+        <span class="badge" id="counterInfo">Next ID: KZ-1001</span>
+      </div>
+      <input type="text" id="searchOrders" class="input" placeholder="ऑर्डर नंबर (KZ-1001), नाम या मोबाइल से खोजें..." oninput="renderAdmin()" />
+      <div id="allOrdersList">
+        <p style="color:var(--muted); font-size:0.86rem;">ऑर्डर लोड हो रहे हैं...</p>
+      </div>
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-    const db = getDatabase(initializeApp({ databaseURL: "https://katra-zayka-default-rtdb.asia-southeast1.firebasedatabase.app/" }));
+  <script>
+    // ========= 1. Firebase Config (Same Verified URL) =========
+    const firebaseConfig = {
+      databaseURL: "https://katra-zayka-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
 
-    let fullDb = {}, adminPin = "1234";
-    window.pop = (t,m,i="✅") => { popIcon.textContent=i; popTitle.textContent=t; popMsg.textContent=m; actionPopup.classList.remove("hidden"); };
-    window.viewImg = (src) => { imgModalSrc.src=src; imgModal.classList.remove("hidden"); };
-    function compress(f){ return new Promise(res=>{ if(!f)return res(""); const r=new FileReader(); r.onload=e=>{ const i=new Image(); i.onload=()=>{ const c=document.createElement("canvas"),s=Math.min(1,480/i.width); c.width=i.width*s; c.height=i.height*s; c.getContext("2d").drawImage(i,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",0.65));}; i.src=e.target.result;}; r.readAsDataURL(f); }); }
+    // ========= 2. Global State =========
+    let allOrders = [];
+    let notifiedVerifyIds = new Set(JSON.parse(localStorage.getItem("kz_admin_seen") || "[]"));
+    let audioCtx = null;
 
-    onValue(ref(db,".info/connected"), s => connStatus.textContent = s.val() ? "🟢 Live Connected" : "🔴 Offline");
-    onValue(ref(db), s => { fullDb = s.val() || {}; if(fullDb.settings?.adminPin) adminPin=String(fullDb.settings.adminPin); renderAll(); });
+    const todayKey = () => new Date().toISOString().slice(0, 10);
 
-    function renderAll() {
-      const s = fullDb.settings || {};
-      setComm.value=s.commission??10; setMinComm.value=s.minCommission??15; setBaseDel.value=s.baseDelivery??20; setCodLimit.value=s.codLimit??1500;
-      if(s.payment){ aUpi.value=s.payment.upiId||""; aBank.value=s.payment.bankName||""; aAc.value=s.payment.accountNo||""; aIfsc.value=s.payment.ifsc||""; }
-
-      const orders = Object.entries(fullDb.orders||{}).reverse();
-      const done = orders.filter(([k,o])=>o&&o.status==="delivered");
-      const waitPay = orders.filter(([k,o])=>o&&o.status==="awaiting_payment_verification");
-
-      stRev.textContent = `₹${done.reduce((a,[k,o])=>a+Number(o.total||0),0)}`;
-      stComm.textContent = `₹${done.reduce((a,[k,o])=>a+Number(o.adminCommission||0),0)}`;
-      stPayWait.textContent = waitPay.length;
-      stOrders.textContent = orders.length;
-      const otps = Object.entries(fullDb.otp_requests||{}).filter(([k,v])=>v&&v.status==="pending");
-      const kycs = Object.entries(fullDb.kyc_requests||{});
-      stOtp.textContent=otps.length; stKyc.textContent=kycs.filter(([k,v])=>v.status==="pending").length;
-
-      verifyPayList.innerHTML = waitPay.map(([id,o])=>`
-        <div class="item" style="border-left:4px solid var(--amber);">
-          <div class="row">
-            ${o.customerPayProof?`<img src="${o.customerPayProof}" class="doc-thumb" onclick="viewImg('${o.customerPayProof}')"/>`:""}
-            <div style="font-size:13px;">
-              <strong>#${id.slice(-5)} • ₹${o.total}</strong> (${o.customerName})<br>
-              UTR: <strong style="color:var(--blue);font-size:14px;">${o.utr||"-"}</strong><br>
-              ${o.restaurantName} — ${o.itemsText||""}
-            </div>
-          </div>
-          <div class="row">
-            <button class="btn btn-green" onclick="approveOrderPayment('${id}')">✅ Approve & Place Order</button>
-            <button class="btn btn-red" onclick="rejectOrderPayment('${id}')">❌ Reject Payment</button>
-          </div>
-        </div>`).join("") || `<small style="color:var(--muted);">कोई पेंडिंग ऑनलाइन पेमेंट नहीं है।</small>`;
-
-      restWalletList.innerHTML = Object.entries(fullDb.restaurants||{}).map(([id,r])=>{
-        const bal = Number(r.walletBalance||0);
-        const upi = r.bank?.upiId || "";
-        const upiUrl = (upi && bal > 0) ? `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(r.name||"Restaurant")}&am=${bal}&cu=INR&tn=${encodeURIComponent("Katra Zayka Payout")}` : "";
-        return `<div class="item">
-          <div style="font-size:13px;"><strong>${r.name||id}</strong><br>वॉलेट देय: <strong>₹${bal}</strong> | UPI: ${upi||"-"}</div>
-          ${bal>0 ? `<div class="row">
-            ${upiUrl ? `<a class="btn btn-blue" href="${upiUrl}">📲 Pay UPI ₹${bal}</a>` : ""}
-            <button class="btn btn-green" onclick="settleRest('${id}',${bal},${r.totalPaid||0})">💵 Mark Paid (Cash/Done)</button>
-          </div>` : `<small style="color:var(--green);">Settled</small>`}
-        </div>`;
-      }).join("") || `<small>कोई रेस्टोरेंट नहीं।</small>`;
-
-      riderWalletList.innerHTML = Object.entries(fullDb.riders||{}).map(([id,r])=>{
-        const bal = Number(r.walletBalance||0), due = Number(r.codDue||0);
-        const upi = r.bank?.upiId || "";
-        const upiUrl = (upi && bal > 0) ? `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(r.name||"Rider")}&am=${bal}&cu=INR&tn=${encodeURIComponent("Katra Zayka Rider Payout")}` : "";
-        return `<div class="item">
-          <div style="font-size:13px;"><strong>${r.name||id}</strong><br>कमाई वॉलेट: ₹${bal} | COD देय: <strong style="color:var(--red);">-₹${due}</strong> | UPI: ${upi||"-"}</div>
-          <div class="row">
-            ${due>0 ? `<button class="btn btn-amber" onclick="clearCod('${id}')">COD Received</button>` : ""}
-            ${upiUrl ? `<a class="btn btn-blue" href="${upiUrl}">📲 Pay UPI ₹${bal}</a>` : ""}
-            ${bal>0 ? `<button class="btn btn-green" onclick="payRider('${id}')">💵 Mark Paid</button>` : ""}
-          </div>
-        </div>`;
-      }).join("") || `<small>कोई राइडर नहीं।</small>`;
-
-      otpList.innerHTML = otps.map(([id,v])=>`<div class="item"><strong>${v.phone||id}</strong><button class="btn btn-green" onclick="approveOtp('${id}','${v.phone||id}')">WhatsApp OTP भेजें</button></div>`).join("") || `<small>कोई पेंडिंग OTP नहीं।</small>`;
-      kycList.innerHTML = kycs.map(([id,v])=>`<div class="item"><div class="row">${v.docImg?`<img src="${v.docImg}" class="doc-thumb" onclick="viewImg('${v.docImg}')"/>`:""}<div style="font-size:13px;"><strong>${v.name||id}</strong> (${v.status})<br>${v.docNo||""}</div></div><div class="row"><button class="btn btn-green" onclick="updateKyc('${id}','approved')">Approve</button><button class="btn btn-red" onclick="updateKyc('${id}','rejected')">Reject</button></div></div>`).join("") || `<small>कोई KYC नहीं।</small>`;
-      orderList.innerHTML = orders.map(([id,o])=>`<div class="item"><div style="font-size:13px;"><strong>#${id.slice(-5)} • ₹${o.total}</strong> (${o.status})<br>${o.customerName} → ${o.restaurantName} | कमीशन: ₹${o.adminCommission||0}</div>${o.customerPayProof?`<img src="${o.customerPayProof}" class="doc-thumb" onclick="viewImg('${o.customerPayProof}')"/>`:""}</div>`).join("") || `<small>कोई ऑर्डर नहीं।</small>`;
-      userList.innerHTML = Object.entries(fullDb.users||{}).map(([id,v])=>`<div class="item"><div><strong>${v.name||id}</strong> (${v.role})</div><button class="btn ${v.blocked?'btn-green':'btn-red'}" onclick="toggleBlock('${id}',${!v.blocked})">${v.blocked?'Unblock':'Block'}</button></div>`).join("");
+    // ========= 3. Generate Brand Logo Data URL (for PDF Header) =========
+    function getBrandLogoDataUrl() {
+      const c = document.createElement("canvas");
+      c.width = 180; c.height = 180;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 180, 180);
+      ctx.beginPath();
+      ctx.arc(90, 90, 78, 0, Math.PI * 2);
+      ctx.fillStyle = "#0f5132";
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#e65c00";
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 56px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("KZ", 90, 82);
+      ctx.font = "bold 18px system-ui, sans-serif";
+      ctx.fillStyle = "#ffd7a8";
+      ctx.fillText("KATRA ZAYKA", 90, 128);
+      return c.toDataURL("image/png");
     }
 
-    window.approveOrderPayment = async (id) => {
-      await update(ref(db,`orders/${id}`),{ status:"placed", riderStatus:"searching_rider", paymentVerified:true, approvedAt:Date.now() });
-      pop("पेमेंट अप्रूव हो गया! 🎉", "ऑर्डर अब अपने-आप placed होकर रेस्टोरेंट और राइडर दोनों के पास चला गया है।", "✅");
-    };
-    window.rejectOrderPayment = async (id) => {
-      if(!confirm("यह ऑनलाइन पेमेंट रिजेक्ट करें?")) return;
-      await update(ref(db,`orders/${id}`),{ status:"payment_rejected", riderStatus:"cancelled", paymentVerified:false });
-      pop("पेमेंट रिजेक्ट", "कस्टमर को Payment Rejected दिख जाएगा।", "❌");
-    };
+    // ========= 4. Urgent High-Importance Notification Channel =========
+    async function setupUrgentNotifications() {
+      const LN = window.Capacitor?.Plugins?.LocalNotifications;
+      if (!LN) return;
+      try {
+        await LN.createChannel({
+          id: "katra_orders_urgent",
+          name: "Katra Zayka Admin Alerts",
+          description: "नए पेमेंट वेरिफिकेशन अलर्ट",
+          importance: 5,
+          visibility: 1,
+          vibration: true,
+          lights: true
+        });
+      } catch (e) {}
+    }
 
-    window.settleRest = async (id,bal,paid) => { if(!confirm(`₹${bal} पेआउट Mark Paid करें?`)) return; await update(ref(db,`restaurants/${id}`),{walletBalance:0,totalPaid:Number(paid)+Number(bal)}); pop("पेआउट सेटल!",`₹${bal} रेस्टोरेंट वॉलेट से क्लियर हो गए।`,"💰"); };
-    window.clearCod = async (id) => { if(!confirm("राइडर से COD कैश प्राप्त हुआ?")) return; await update(ref(db,`riders/${id}`),{codDue:0}); pop("COD प्राप्त!","राइडर का माइनस बैलेंस ज़ीरो हो गया।","✅"); };
-    window.payRider = async (id) => { if(!confirm("राइडर पेआउट Mark Paid करें?")) return; await update(ref(db,`riders/${id}`),{walletBalance:0}); pop("राइडर पेआउट सफल!","राइडर का वॉलेट क्लियर हो गया।","✅"); };
-    window.loginAdmin = () => { if(adminPinInput.value.trim()===adminPin){ loginScreen.classList.add("hidden"); localStorage.setItem("kz_admin_logged","1"); } else pop("गलत PIN","सही PIN डालें।","❌"); };
-    window.logoutAdmin = () => { localStorage.removeItem("kz_admin_logged"); location.reload(); };
-    if(localStorage.getItem("kz_admin_logged")==="1") loginScreen.classList.add("hidden");
-    window.showTab = (id,b) => { ["tabVerifyPay","tabWallets","tabOtp","tabKyc","tabOrders","tabUsers","tabSettings","tabBackup"].forEach(t=>document.getElementById(t).classList.add("hidden")); document.getElementById(id).classList.remove("hidden"); document.querySelectorAll(".tab-btn").forEach(x=>x.classList.remove("active")); b.classList.add("active"); };
-    window.generateManualOtp = () => { const p=manualPhone.value.replace(/\D/g,"").slice(-10), otp=Math.floor(1000+Math.random()*9000); set(ref(db,`otp_requests/${p}`),{phone:p,otp,status:"sent",ts:Date.now()}); window.open(`https://wa.me/91${p}?text=${encodeURIComponent("Katra Zayka OTP: "+otp)}`,"_blank"); pop("OTP तैयार",`OTP: ${otp}`,"📲"); };
-    window.approveOtp = (id,p) => { const otp=Math.floor(1000+Math.random()*9000); update(ref(db,`otp_requests/${id}`),{otp,status:"sent"}); window.open(`https://wa.me/91${String(p).replace(/\D/g,"").slice(-10)}?text=${encodeURIComponent("Katra Zayka OTP: "+otp)}`,"_blank"); };
-    window.updateKyc = async (id,status) => { await update(ref(db,`kyc_requests/${id}`),{status}); pop("KYC अपडेट",status.toUpperCase(),"📄"); };
-    window.toggleBlock = async (id,b) => { await update(ref(db,`users/${id}`),{blocked:b}); pop("यूज़र अपडेट",b?"अकाउंट ब्लॉक किया गया":"अकाउंट अनब्लॉक किया गया","👤"); };
-    window.saveSettings = async () => {
-      const payment = { upiId:aUpi.value.trim(), bankName:aBank.value.trim(), accountNo:aAc.value.trim(), ifsc:aIfsc.value.trim() };
-      if(aQr.files[0]) payment.qrImg = await compress(aQr.files[0]);
-      const p = { commission:Number(setComm.value), minCommission:Number(setMinComm.value), baseDelivery:Number(setBaseDel.value), codLimit:Number(setCodLimit.value), payment };
-      if(setNewPin.value.trim()) p.adminPin = setNewPin.value.trim();
-      await update(ref(db,"settings"), p); pop("सेटिंग्स सेव!","रेट स्लैब्स और Admin बैंक डिटेल्स अपडेट हो गईं।","⚙️");
-    };
-    window.downloadJsonBackup = () => { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(fullDb,null,2)],{type:"application/json"})); a.download="katra_zayka_backup.json"; a.click(); };
-    window.downloadOrdersCsv = () => { const rows=[["ID","Customer","Restaurant","Total","Commission","Status"]]; Object.entries(fullDb.orders||{}).forEach(([id,o])=>rows.push([id,o.customerName,o.restaurantName,o.total,o.adminCommission||0,o.status])); const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"})); a.download="katra_zayka_orders.csv"; a.click(); };
-  </script>
-  <script>
-    (function(){
-      const DICT=[["पेमेंट वेरिफाई","Verify Payments"],["वॉलेट / सेटलमेंट","Wallets / Settlement"],["KYC व्यूअर","KYC Viewer"],["सभी ऑर्डर्स","All Orders"],["यूज़र्स / ब्लॉक","Users / Block"],["रेट व Admin बैंक","Rates & Admin Bank"],["बैकअप","Backup"],["कुल रेवेन्यू","Total Revenue"],["पेंडिंग पेमेंट","Pending Payments"],["कुल ऑर्डर","Total Orders"],["पेंडिंग OTP","Pending OTP"],["पेंडिंग KYC","Pending KYC"],["सभी सेटिंग्स सेव करें","Save All Settings"]];
-      function tr(l){ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false); let n; while(n=w.nextNode()){ if(!n.nodeValue.trim())continue; let v=n.nodeValue; for(const[h,e]of DICT){ if(l==="en"&&v.includes(h))v=v.split(h).join(e); if(l==="hi"&&v.includes(e))v=v.split(e).join(h);} if(v!==n.nodeValue)n.nodeValue=v; } }
-      let cur=localStorage.getItem("kz_a_lang")||"hi";
-      window.toggleLang=()=>{ cur=cur==="hi"?"en":"hi"; localStorage.setItem("kz_a_lang",cur); tr(cur); langBtn.textContent=cur==="hi"?"EN":"हिंदी"; };
-      if(cur==="en") setTimeout(()=>tr("en"),400);
-    })();
+    async function triggerAdminAlert(title, body) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.55);
+        if (navigator.vibrate) navigator.vibrate([350, 150, 350]);
+      } catch (e) {}
+
+      try {
+        const LN = window.Capacitor?.Plugins?.LocalNotifications;
+        if (LN) {
+          await LN.schedule({
+            notifications: [{
+              id: Math.floor(Date.now() % 100000),
+              title, body,
+              channelId: "katra_orders_urgent",
+              ongoing: true,
+              autoCancel: false,
+              smallIcon: "ic_launcher",
+              schedule: { at: new Date(Date.now() + 200) }
+            }]
+          });
+        } else if ("Notification" in window && Notification.permission === "granted") {
+          new Notification(title, { body });
+        }
+      } catch (e) {}
+    }
+
+    // ========= 5. Permission Setup =========
+    function openPermissionScreen() {
+      document.getElementById("permissionOverlay").classList.add("show");
+    }
+    function closePermissionScreen() {
+      localStorage.setItem("kz_admin_perm", "1");
+      document.getElementById("permissionOverlay").classList.remove("show");
+    }
+    async function grantAllPermissions() {
+      try {
+        const LN = window.Capacitor?.Plugins?.LocalNotifications;
+        if (LN) {
+          const r = await LN.requestPermissions();
+          document.getElementById("pNotifStatus").innerText = r.display === "granted" ? "Allowed ✅" : "Denied";
+        } else if ("Notification" in window) {
+          const p = await Notification.requestPermission();
+          document.getElementById("pNotifStatus").innerText = p === "granted" ? "Allowed ✅" : "Denied";
+        }
+      } catch (e) {}
+      setTimeout(closePermissionScreen, 600);
+    }
+
+    // ========= 6. Listen to Orders & Global Counter =========
+    function listenData() {
+      db.ref("system/orderCounter").on("value", snap => {
+        const nextVal = (snap.val() || 1000) + 1;
+        document.getElementById("counterInfo").innerText = `Next ID: KZ-${nextVal}`;
+      });
+
+      db.ref("orders").on("value", snap => {
+        const val = snap.val() || {};
+        allOrders = Object.values(val).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        allOrders.forEach(o => {
+          if (o.status === "awaiting_payment_verification" && !notifiedVerifyIds.has(o.orderId)) {
+            notifiedVerifyIds.add(o.orderId);
+            localStorage.setItem("kz_admin_seen", JSON.stringify([...notifiedVerifyIds]));
+            triggerAdminAlert(`💳 नया पेमेंट वेरिफाई #${o.orderId}`, `${o.customerName} • ₹${o.total} • UTR: ${o.utrNumber || "Screenshot"}`);
+          }
+        });
+
+        renderAdmin();
+      });
+    }
+
+    function renderAdmin() {
+      const today = todayKey();
+      const todayOrders = allOrders.filter(o => (o.dateKey || new Date(o.createdAt).toISOString().slice(0, 10)) === today);
+      const pendingPay = allOrders.filter(o => o.status === "awaiting_payment_verification");
+      const activeOrders = allOrders.filter(o => ["placed", "preparing", "ready", "picked_up", "on_the_way"].includes(o.status));
+      const delivered = allOrders.filter(o => o.status === "delivered");
+      const revenue = allOrders.filter(o => o.status !== "rejected").reduce((s, o) => s + (Number(o.total) || 0), 0);
+
+      document.getElementById("dTotalOrders").innerText = allOrders.length;
+      document.getElementById("dTodayOrders").innerText = todayOrders.length;
+      document.getElementById("dPendingPay").innerText = pendingPay.length;
+      document.getElementById("dActiveOrders").innerText = activeOrders.length;
+      document.getElementById("dDelivered").innerText = delivered.length;
+      document.getElementById("dRevenue").innerText = `₹${revenue}`;
+      document.getElementById("pendingBadge").innerText = `${pendingPay.length} Pending`;
+
+      // Pending Payment Verification Box
+      document.getElementById("verifyList").innerHTML = pendingPay.length
+        ? pendingPay.map(o => `
+          <div class="order-item verify">
+            <div class="row">
+              <strong>#${o.orderId} — ${o.customerName}</strong>
+              <span class="badge badge-warn">₹${o.total} (ONLINE)</span>
+            </div>
+            <p style="font-size:0.82rem; margin-top:4px;">📞 ${o.customerPhone} • UTR: <strong>${o.utrNumber || "नहीं दिया"}</strong></p>
+            ${o.paymentScreenshot ? `<img src="${o.paymentScreenshot}" class="ss-thumb" alt="Payment Screenshot" />` : ""}
+            <div class="row" style="gap:8px; margin-top:8px;">
+              <button class="btn btn-sm" style="flex:1;" onclick="verifyPayment('${o.orderId}', true)">✅ Approve (पार्टनर व राइडर को भेजें)</button>
+              <button class="btn btn-sm btn-danger" style="flex:1;" onclick="verifyPayment('${o.orderId}', false)">❌ Reject</button>
+            </div>
+          </div>`).join("")
+        : `<p style="color:var(--muted); font-size:0.86rem;">कोई पेंडिंग पेमेंट वेरिफिकेशन नहीं है।</p>`;
+
+      // Search & Recent Orders
+      const q = (document.getElementById("searchOrders").value || "").toLowerCase();
+      const filtered = allOrders.filter(o =>
+        (o.orderId || "").toLowerCase().includes(q) ||
+        (o.customerName || "").toLowerCase().includes(q) ||
+        (o.customerPhone || "").toLowerCase().includes(q)
+      );
+
+      document.getElementById("allOrdersList").innerHTML = filtered.length
+        ? filtered.map(o => `
+          <div class="order-item">
+            <div class="row">
+              <strong>#${o.orderId}</strong>
+              <span class="badge">${o.status}</span>
+            </div>
+            <p style="font-size:0.82rem; margin-top:4px;">${o.customerName} (${o.customerPhone}) • ₹${o.total} (${o.paymentMethod || "COD"})</p>
+            <small style="color:var(--muted);">${o.customerAddress || "-"} • ${o.dateKey || ""}</small>
+          </div>`).join("")
+        : `<p style="color:var(--muted); font-size:0.86rem;">कोई ऑर्डर नहीं मिला।</p>`;
+    }
+
+    async function verifyPayment(orderId, approve) {
+      await db.ref(`orders/${orderId}`).update({
+        status: approve ? "placed" : "rejected",
+        verifiedAt: Date.now()
+      });
+    }
+
+    // ========= 7. Clickable Dashboard Details Modal =========
+    function openDashboardDetail(type) {
+      const today = todayKey();
+      let title = "डैशबोर्ड विवरण";
+      let list = [];
+      if (type === "all") { title = "📦 सभी ऑर्डर (All Orders)"; list = allOrders; }
+      else if (type === "today") { title = "🕒 आज के ऑर्डर (Today's Orders)"; list = allOrders.filter(o => (o.dateKey || "") === today); }
+      else if (type === "verify") { title = "💳 पेंडिंग पेमेंट वेरिफिकेशन"; list = allOrders.filter(o => o.status === "awaiting_payment_verification"); }
+      else if (type === "active") { title = "🛵 चालू व रास्ते में ऑर्डर"; list = allOrders.filter(o => ["placed", "preparing", "ready", "picked_up", "on_the_way"].includes(o.status)); }
+      else if (type === "delivered") { title = "✅ डिलीवर किए गए ऑर्डर"; list = allOrders.filter(o => o.status === "delivered"); }
+      else if (type === "revenue") { title = "💰 कुल बिक्री व हिसाब (Revenue)"; list = allOrders.filter(o => o.status !== "rejected"); }
+
+      document.getElementById("detailTitle").innerText = `${title} (${list.length})`;
+      if (!list.length) {
+        document.getElementById("detailBody").innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">इस कैटेगरी में कोई रिकॉर्ड नहीं है।</p>`;
+      } else {
+        const rows = list.map(o => `
+          <tr>
+            <td><strong>#${o.orderId}</strong></td>
+            <td>${o.dateKey || ""}</td>
+            <td>${o.customerName || ""}<br><small>${o.customerPhone || ""}</small></td>
+            <td>₹${o.total || 0}</td>
+            <td>${o.paymentMethod || "COD"}</td>
+            <td>${o.status || ""}</td>
+          </tr>`).join("");
+        document.getElementById("detailBody").innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Order ID</th><th>Date</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
+      }
+      document.getElementById("detailModal").classList.add("show");
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detailModal").classList.remove("show");
+    }
+
+    // ========= 8. Export Full PDF with Katra Zayka Logo & Header =========
+    function exportAdminPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const logo = getBrandLogoDataUrl();
+
+      doc.addImage(logo, "PNG", 14, 10, 22, 22);
+      doc.setFontSize(18);
+      doc.setTextColor(15, 81, 50);
+      doc.text("KATRA ZAYKA", 42, 19);
+      doc.setFontSize(10);
+      doc.setTextColor(80, 80, 80);
+      doc.text("by Barkati Tech • Food Delivery & Restaurant Network", 42, 25);
+      doc.text(`Admin Master Database Report | Date: ${new Date().toLocaleString()}`, 42, 31);
+      doc.setDrawColor(15, 81, 50);
+      doc.line(14, 36, 196, 36);
+
+      const rows = allOrders.map(o => [
+        o.orderId || "",
+        o.dateKey || new Date(o.createdAt).toLocaleDateString(),
+        o.customerName || "",
+        o.customerPhone || "",
+        `Rs. ${o.total || 0}`,
+        o.paymentMethod || "",
+        o.utrNumber || "-",
+        o.status || ""
+      ]);
+
+      doc.autoTable({
+        startY: 42,
+        head: [["Order ID", "Date", "Customer", "Phone", "Total", "Payment", "UTR", "Status"]],
+        body: rows,
+        styles: { fontSize: 8 },
+        headStyles: { fillColor: [15, 81, 50] }
+      });
+
+      doc.save(`Katra_Zayka_Admin_Report_${todayKey()}.pdf`);
+    }
+
+    // ========= 9. Export Full Excel (.xlsx) with Header =========
+    function exportAdminExcel() {
+      const headerRows = [
+        ["KATRA ZAYKA — BY BARKATI TECH"],
+        ["Food Delivery & Restaurant Network — Admin Master Report"],
+        [`Generated On: ${new Date().toLocaleString()}`],
+        [],
+        ["Order ID", "Date", "Customer Name", "Mobile", "Address", "Items", "Total (INR)", "Payment Mode", "UTR Number", "Status"]
+      ];
+      const dataRows = allOrders.map(o => [
+        o.orderId || "",
+        o.dateKey || new Date(o.createdAt).toLocaleDateString(),
+        o.customerName || "",
+        o.customerPhone || "",
+        o.customerAddress || "",
+        (o.items || []).map(i => `${i.name} x${i.qty}`).join(", "),
+        Number(o.total) || 0,
+        o.paymentMethod || "",
+        o.utrNumber || "",
+        o.status || ""
+      ]);
+      const ws = XLSX.utils.aoa_to_sheet([...headerRows, ...dataRows]);
+      ws["!cols"] = [{ wch: 12 }, { wch: 12 }, { wch: 18 }, { wch: 14 }, { wch: 24 }, { wch: 30 }, { wch: 12 }, { wch: 12 }, { wch: 16 }, { wch: 18 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Admin Master Data");
+      XLSX.writeFile(wb, `Katra_Zayka_Admin_Report_${todayKey()}.xlsx`);
+    }
+
+    // ========= 10. Init =========
+    window.addEventListener("load", () => {
+      setupUrgentNotifications();
+      listenData();
+      if (!localStorage.getItem("kz_admin_perm")) {
+        setTimeout(openPermissionScreen, 600);
+      }
+      document.addEventListener("click", () => {
+        if (!audioCtx) {
+          try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+        }
+      }, { once: true });
+    });
   </script>
 </body>
 </html>
