@@ -37,7 +37,6 @@
       background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px;
       border: 1px solid var(--border); box-shadow: 0 1px 4px rgba(0,0,0,0.04);
     }
-    /* Clickable Dashboard Cards */
     .dash-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
     @media (min-width: 600px) { .dash-grid { grid-template-columns: repeat(3, 1fr); } }
     .dash-card {
@@ -123,7 +122,7 @@
     </div>
   </div>
 
-  <!-- Dashboard Details Modal (Opens when clicking any Dashboard Card) -->
+  <!-- Dashboard Details Modal -->
   <div id="detailModal" class="overlay">
     <div class="modal">
       <div class="row">
@@ -143,7 +142,7 @@
   </header>
 
   <div class="container">
-    <!-- Export All Data Buttons (PDF & Excel with Company Logo & Header) -->
+    <!-- Export All Data Buttons -->
     <div class="export-bar">
       <button class="btn btn-accent" onclick="exportAdminPDF()">📄 Full PDF रिपोर्ट</button>
       <button class="btn" onclick="exportAdminExcel()">📊 Full Excel (.xlsx)</button>
@@ -208,7 +207,7 @@
   </div>
 
   <script>
-    // ========= 1. Firebase Config (Same Verified URL) =========
+    // ========= 1. Firebase Config =========
     const firebaseConfig = {
       databaseURL: "https://katra-zayka-default-rtdb.asia-southeast1.firebasedatabase.app/"
     };
@@ -360,7 +359,6 @@
       document.getElementById("dRevenue").innerText = `₹${revenue}`;
       document.getElementById("pendingBadge").innerText = `${pendingPay.length} Pending`;
 
-      // Pending Payment Verification Box
       document.getElementById("verifyList").innerHTML = pendingPay.length
         ? pendingPay.map(o => `
           <div class="order-item verify">
@@ -377,7 +375,6 @@
           </div>`).join("")
         : `<p style="color:var(--muted); font-size:0.86rem;">कोई पेंडिंग पेमेंट वेरिफिकेशन नहीं है।</p>`;
 
-      // Search & Recent Orders
       const q = (document.getElementById("searchOrders").value || "").toLowerCase();
       const filtered = allOrders.filter(o =>
         (o.orderId || "").toLowerCase().includes(q) ||
@@ -527,6 +524,52 @@
         }
       }, { once: true });
     });
+  </script>
+
+  <!-- === Katra Zayka Admin In-App Update Pop-up (English) === -->
+  <div id="kzUpdateOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:99999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; width:100%; max-width:380px; border-radius:16px; padding:20px; text-align:center; border:3px solid #0f5132; font-family:system-ui,sans-serif;">
+      <h2 style="color:#0f5132; margin-bottom:8px;">🚀 Update Available!</h2>
+      <p id="kzUpdateMsg" style="font-size:0.9rem; color:#333; margin-bottom:10px;">
+        A new version of Katra Zayka Admin is available. Update now for the latest features and improvements.
+      </p>
+      <p style="font-size:0.82rem; color:#666; margin-bottom:16px;">
+        Current Version: <strong id="kzCurrVer">1</strong> &nbsp;|&nbsp; Latest Version: <strong id="kzNewVer" style="color:#e65c00;">-</strong>
+      </p>
+      <a id="kzUpdateBtn" href="#" target="_blank" style="display:block; width:100%; padding:12px; background:#e65c00; color:#fff; font-weight:700; text-decoration:none; border-radius:10px; margin-bottom:8px;">
+        ⬇️ Update Now
+      </a>
+      <button id="kzLaterBtn" onclick="document.getElementById('kzUpdateOverlay').style.display='none'" style="width:100%; padding:10px; background:transparent; color:#0f5132; border:1.5px solid #0f5132; font-weight:700; border-radius:10px; cursor:pointer;">
+        Later
+      </button>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    const KZ_APP_KEY = "admin";
+    const KZ_CURRENT_VERSION = 1;
+
+    function checkKzAppUpdate() {
+      if (typeof firebase === "undefined" || !firebase.database) return;
+      firebase.database().ref(`app_updates/${KZ_APP_KEY}`).on("value", snap => {
+        const data = snap.val();
+        if (!data) return;
+        const latestVer = Number(data.versionCode || 0);
+        const apkUrl = data.apkUrl || "";
+        if (latestVer > KZ_CURRENT_VERSION && apkUrl) {
+          document.getElementById("kzCurrVer").innerText = KZ_CURRENT_VERSION;
+          document.getElementById("kzNewVer").innerText = latestVer;
+          if (data.message) document.getElementById("kzUpdateMsg").innerText = data.message;
+          document.getElementById("kzUpdateBtn").href = apkUrl;
+          document.getElementById("kzLaterBtn").style.display = data.forceUpdate ? "none" : "block";
+          document.getElementById("kzUpdateOverlay").style.display = "flex";
+        }
+      });
+    }
+
+    window.addEventListener("load", () => setTimeout(checkKzAppUpdate, 1500));
+  })();
   </script>
 </body>
 </html>
