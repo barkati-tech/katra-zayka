@@ -64,14 +64,16 @@ jobs:
           npx cap init "${{ matrix.name }}" "${{ matrix.id }}" --web-dir www
           npx cap add android
 
-          # आइकॉन जाँच और जनरेशन (न मिलने पर तुरंत एरर दिखाएगा)
-          if [ -f "${{ matrix.icon }}" ]; then
-            echo "=== Applying icon: ${{ matrix.icon }} ==="
+          # आइकॉन को अपने-आप ढूँढें (स्पेस या बड़े-छोटे अक्षरों की समस्या से बचने के लिए)
+          ICON_FILE=$(find . -maxdepth 3 -type f -iname "*${{ matrix.icon }}*" | head -n 1)
+          if [ -n "$ICON_FILE" ]; then
+            echo "=== Found & Applying icon: $ICON_FILE ==="
             mkdir -p assets
-            cp "${{ matrix.icon }}" assets/icon.png
+            cp "$ICON_FILE" assets/icon.png
             npx capacitor-assets generate --android --iconBackgroundColor '#0f5132'
           else
             echo "ERROR: Icon file not found -> ${{ matrix.icon }}"
+            ls -la
             exit 1
           fi
 
