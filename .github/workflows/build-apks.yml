@@ -5,8 +5,50 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      customer: ${{ steps.filter.outputs.customer }}
+      partner: ${{ steps.filter.outputs.partner }}
+      rider: ${{ steps.filter.outputs.rider }}
+      admin: ${{ steps.filter.outputs.admin }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - id: filter
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "customer=true" >> $GITHUB_OUTPUT
+            echo "partner=true" >> $GITHUB_OUTPUT
+            echo "rider=true" >> $GITHUB_OUTPUT
+            echo "admin=true" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "")
+          echo "Changed files: $CHANGED"
+
+          # Agar yml ya keystore badla to sab rebuild honge
+          if echo "$CHANGED" | grep -qE "build-apks\.yml|fixed-debug\.keystore"; then
+            echo "customer=true" >> $GITHUB_OUTPUT
+            echo "partner=true" >> $GITHUB_OUTPUT
+            echo "rider=true" >> $GITHUB_OUTPUT
+            echo "admin=true" >> $GITHUB_OUTPUT
+          else
+            echo "$CHANGED" | grep -q "customer.html" && echo "customer=true" >> $GITHUB_OUTPUT || echo "customer=false" >> $GITHUB_OUTPUT
+            echo "$CHANGED" | grep -q "partner.html" && echo "partner=true" >> $GITHUB_OUTPUT || echo "partner=false" >> $GITHUB_OUTPUT
+            echo "$CHANGED" | grep -q "rider.html" && echo "rider=true" >> $GITHUB_OUTPUT || echo "rider=false" >> $GITHUB_OUTPUT
+            echo "$CHANGED" | grep -q "admin.html" && echo "admin=true" >> $GITHUB_OUTPUT || echo "admin=false" >> $GITHUB_OUTPUT
+          fi
+
   build:
+    needs: detect-changes
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -15,45 +57,59 @@ jobs:
         include:
           - name: "Katra Zayka"
             id: "com.barkatitech.katrazayka"
+            key: "customer"
             file: "customer.html"
             icon: "icon-customer.png"
             apk: "katra-zayka-customer.apk"
           - name: "Katra Zayka Partner"
             id: "com.barkatitech.katrazayka.partner"
+            key: "partner"
             file: "partner.html"
             icon: "icon-partner.png"
             apk: "katra-zayka-partner.apk"
           - name: "Katra Zayka Rider"
             id: "com.barkatitech.katrazayka.rider"
+            key: "rider"
             file: "rider.html"
             icon: "icon-rider.png"
             apk: "katra-zayka-rider.apk"
           - name: "Katra Zayka Admin"
             id: "com.barkatitech.katrazayka.admin"
+            key: "admin"
             file: "admin.html"
             icon: "icon-admin.png"
             apk: "katra-zayka-admin.apk"
 
     steps:
+      - name: Check if this app changed
+        id: check
+        run: |
+          if [ "${{ matrix.key }}" = "customer" ] && [ "${{ needs.detect-changes.outputs.customer }}" = "true" ]; then echo "run=true" >> $GITHUB_OUTPUT;
+          elif [ "${{ matrix.key }}" = "partner" ] && [ "${{ needs.detect-changes.outputs.partner }}" = "true" ]; then echo "run=true" >> $GITHUB_OUTPUT;
+          elif [ "${{ matrix.key }}" = "rider" ] && [ "${{ needs.detect-changes.outputs.rider }}" = "true" ]; then echo "run=true" >> $GITHUB_OUTPUT;
+          elif [ "${{ matrix.key }}" = "admin" ] && [ "${{ needs.detect-changes.outputs.admin }}" = "true" ]; then echo "run=true" >> $GITHUB_OUTPUT;
+          else echo "run=false" >> $GITHUB_OUTPUT; fi
+
       - name: Checkout repository
+        if: steps.check.outputs.run == 'true'
         uses: actions/checkout@v4
 
       - name: Setup Node.js 20
+        if: steps.check.outputs.run == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
       - name: Setup Java 21
+        if: steps.check.outputs.run == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
 
       - name: Init Capacitor v6, Apply Icon & Build APK
+        if: steps.check.outputs.run == 'true'
         run: |
-          echo "=== Repository Files ==="
-          ls -la
-
           mkdir -p www
           cp "${{ matrix.file }}" www/index.html
 
@@ -64,26 +120,20 @@ jobs:
           npx cap init "${{ matrix.name }}" "${{ matrix.id }}" --web-dir www
           npx cap add android
 
-          # आइकॉन को अपने-आप ढूँढें और लागू करें
           ICON_FILE=$(find . -maxdepth 3 -type f -iname "*${{ matrix.icon }}*" | head -n 1)
           if [ -n "$ICON_FILE" ]; then
-            echo "=== Found & Applying icon: $ICON_FILE ==="
             mkdir -p assets
             cp "$ICON_FILE" assets/icon.png
             npx capacitor-assets generate --android --iconBackgroundColor '#0f5132'
           else
             echo "ERROR: Icon file not found -> ${{ matrix.icon }}"
-            ls -la
             exit 1
           fi
 
-          # स्थायी (Fixed) Debug Keystore
           if [ -f "fixed-debug.keystore" ]; then
-            echo "=== Using existing fixed-debug.keystore ==="
             mkdir -p "$HOME/.android"
             cp fixed-debug.keystore "$HOME/.android/debug.keystore"
           else
-            echo "=== Generating deterministic fixed-debug.keystore ==="
             mkdir -p "$HOME/.android"
             keytool -genkeypair -v \
               -keystore "$HOME/.android/debug.keystore" \
@@ -93,11 +143,9 @@ jobs:
             cp "$HOME/.android/debug.keystore" fixed-debug.keystore
           fi
 
-          # AndroidManifest.xml में सभी ज़रूरी परमिशन्स (बैकग्राउंड फ़्लैश पॉप-अप सहित)
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's|<application|<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />\n    <application|g' "$MANIFEST"
 
-          # UPI, Google Maps आदि के लिए queries
           sed -i 's|</manifest>|    <queries>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="upi" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="geo" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="https" />\n        </intent>\n    </queries>\n</manifest>|g' "$MANIFEST"
 
           npx cap sync android
@@ -108,14 +156,25 @@ jobs:
           mv app/build/outputs/apk/debug/app-debug.apk "../${{ matrix.apk }}"
 
       - name: Upload APK Artifact
+        if: steps.check.outputs.run == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.apk }}
           path: ${{ matrix.apk }}
 
-      - name: Upload Fixed Keystore (first time only)
-        if: matrix.apk == 'katra-zayka-customer.apk' && hashFiles('fixed-debug.keystore') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: fixed-debug-keystore
-          path: fixed-debug.keystore
+      - name: Publish Release & Auto-Save Direct Link to Firebase
+        if: steps.check.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="latest"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Katra Zayka Latest APKs" --notes "Auto-built APKs"
+          gh release upload "$TAG" "${{ matrix.apk }}" --clobber
+
+          DIRECT_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/${{ matrix.apk }}"
+          VER="${{ github.run_number }}"
+
+          curl -X PUT \
+            -H "Content-Type: application/json" \
+            -d "{\"versionCode\": ${VER}, \"apkUrl\": \"${DIRECT_URL}\", \"message\": \"A new version of ${{ matrix.name }} is available. Update now for the latest features and improvements.\", \"forceUpdate\": false}" \
+            "https://katra-zayka-default-rtdb.asia-southeast1.firebasedatabase.app/app_updates/${{ matrix.key }}.json"
