@@ -58,7 +58,7 @@ jobs:
           cp "${{ matrix.file }}" www/index.html
 
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
           npm install -D @capacitor/assets
 
           npx cap init "${{ matrix.name }}" "${{ matrix.id }}" --web-dir www
@@ -77,7 +77,7 @@ jobs:
             exit 1
           fi
 
-          # स्थायी (Fixed) Debug Keystore सेट करें ताकि बार-बार package conflict न आए
+          # स्थायी (Fixed) Debug Keystore
           if [ -f "fixed-debug.keystore" ]; then
             echo "=== Using existing fixed-debug.keystore ==="
             mkdir -p "$HOME/.android"
@@ -93,11 +93,11 @@ jobs:
             cp "$HOME/.android/debug.keystore" fixed-debug.keystore
           fi
 
-          # AndroidManifest.xml में GPS, Camera, Media, Notifications और Vibration परमिशन्स जोड़ना
+          # AndroidManifest.xml में सभी ज़रूरी परमिशन्स (बैकग्राउंड फ़्लैश पॉप-अप सहित)
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i 's|<application|<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <application|g' "$MANIFEST"
+          sed -i 's|<application|<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />\n    <application|g' "$MANIFEST"
 
-          # UPI और Google Maps जैसी बाहरी ऐप्स को खोलने की अनुमति (queries)
+          # UPI, Google Maps आदि के लिए queries
           sed -i 's|</manifest>|    <queries>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="upi" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="geo" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="https" />\n        </intent>\n    </queries>\n</manifest>|g' "$MANIFEST"
 
           npx cap sync android
