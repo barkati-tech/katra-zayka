@@ -58,14 +58,12 @@
     }
     .badge-way { background: #fff3e6; color: var(--accent); cursor: pointer; border: 1px solid var(--accent); animation: pulse 1.6s infinite; }
     @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
-    /* Payment Checkbox Style */
     .pay-check {
       display: flex; align-items: center; gap: 10px; padding: 11px 12px;
       border: 1.5px solid var(--border); border-radius: 10px; margin-top: 8px; cursor: pointer;
     }
     .pay-check.active { border-color: var(--primary); background: #eff8f3; }
     .pay-check input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
-    /* Bottom Nav */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
       border-top: 1px solid var(--border); display: flex; z-index: 100;
@@ -75,7 +73,6 @@
       color: var(--muted); background: none; border: none; cursor: pointer;
     }
     .nav-btn.active { color: var(--primary); }
-    /* Fullscreen Overlays (Permission Setup & Live Map Modal) */
     .overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 999;
       display: none; align-items: center; justify-content: center; padding: 14px;
@@ -235,7 +232,7 @@
   </div>
 
   <script>
-    // ========= 1. Firebase Config (अपना असली Config यहाँ रखें) =========
+    // ========= 1. Firebase Config =========
     const firebaseConfig = {
       databaseURL: "https://katra-zayka-default-rtdb.asia-southeast1.firebasedatabase.app/"
     };
@@ -252,7 +249,7 @@
     let cart = {};
     let selectedPay = "COD";
     let screenshotBase64 = "";
-    let custGPS = { lat: 28.0279, lng: 79.6606 }; // Miranpur Katra default
+    let custGPS = { lat: 28.0279, lng: 79.6606 };
     let mapInstance = null;
     let riderMarker = null;
     let destMarker = null;
@@ -268,7 +265,7 @@
           id: "katra_orders_urgent",
           name: "Katra Zayka Urgent Alerts",
           description: "ऑर्डर अपडेट और फ़्लैश अलर्ट",
-          importance: 5, // High Importance Heads-up Popup
+          importance: 5,
           visibility: 1,
           vibration: true,
           lights: true
@@ -307,7 +304,6 @@
       document.getElementById("permissionOverlay").classList.remove("show");
     }
     async function grantAllPermissions() {
-      // Notifications
       try {
         const LN = window.Capacitor?.Plugins?.LocalNotifications;
         if (LN) {
@@ -319,7 +315,6 @@
         }
       } catch (e) {}
 
-      // GPS Location
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           pos => {
@@ -450,4 +445,213 @@
       const total = getCartTotal();
       if (total <= 0) return alert("कृपया पहले मेन्यू से कोई आइटम चुनें।");
       const name = document.getElementById("custName").value.trim();
-      const phone
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      if (!name || phone.length < 10 || !address) {
+        return alert("कृपया नाम, 10 अंकों का मोबाइल नंबर और पूरा पता भरें।");
+      }
+
+      const utr = document.getElementById("utrInput").value.trim();
+      if (selectedPay === "ONLINE" && !utr && !screenshotBase64) {
+        return alert("⚠️ ऑनलाइन पेमेंट के लिए UTR नंबर या पेमेंट स्क्रीनशॉट में से कोई एक ज़रूर दें।");
+      }
+
+      try {
+        const orderId = await getNextGlobalOrderId();
+        const items = Object.entries(cart).map(([id, qty]) => {
+          const m = menuData.find(x => x.id === id);
+          return { id, name: m.name, price: m.price, qty, restaurant: m.restaurant || "Katra Zayka" };
+        });
+
+        const orderData = {
+          orderId,
+          customerName: name,
+          customerPhone: phone,
+          customerAddress: address,
+          customerGPS: custGPS,
+          items,
+          total,
+          paymentMethod: selectedPay,
+          utrNumber: selectedPay === "ONLINE" ? utr : "",
+          paymentScreenshot: selectedPay === "ONLINE" ? screenshotBase64 : "",
+          status: selectedPay === "ONLINE" ? "awaiting_payment_verification" : "placed",
+          createdAt: Date.now(),
+          dateKey: new Date().toISOString().slice(0, 10)
+        };
+
+        await db.ref(`orders/${orderId}`).set(orderData);
+        localStorage.setItem("kz_customer_phone", phone);
+        cart = {}; screenshotBase64 = "";
+        document.getElementById("utrInput").value = "";
+        document.getElementById("ssPreview").classList.add("hidden");
+        renderMenu();
+        alert(`✅ आपका ऑर्डर सफल! ऑर्डर नंबर: ${orderId}`);
+        switchTab("orders");
+        listenMyOrders();
+      } catch (e) {
+        alert("ऑर्डर प्लेस करने में समस्या आई: " + e.message);
+      }
+    }
+
+    // ========= 8. My Orders & "On the Way" Live Tracking =========
+    function switchTab(tab) {
+      document.getElementById("tabMenu").classList.toggle("hidden", tab !== "menu");
+      document.getElementById("tabOrders").classList.toggle("hidden", tab !== "orders");
+      document.getElementById("navMenu").classList.toggle("active", tab === "menu");
+      document.getElementById("navOrders").classList.toggle("active", tab === "orders");
+      if (tab === "orders") listenMyOrders();
+    }
+
+    function listenMyOrders() {
+      const phone = localStorage.getItem("kz_customer_phone") || document.getElementById("custPhone").value.trim();
+      const list = document.getElementById("myOrdersList");
+      if (!phone) {
+        list.innerHTML = `<p style="color:var(--muted); font-size:0.88rem;">पहले ऑर्डर करें या अपना मोबाइल नंबर डालें।</p>`;
+        return;
+      }
+      db.ref("orders").orderByChild("customerPhone").equalTo(phone).on("value", snap => {
+        const val = snap.val();
+        if (!val) {
+          list.innerHTML = `<p style="color:var(--muted); font-size:0.88rem;">अभी कोई ऑर्डर नहीं मिला।</p>`;
+          return;
+        }
+        const orders = Object.values(val).sort((a, b) => b.createdAt - a.createdAt);
+        list.innerHTML = orders.map(o => {
+          if (lastStatusMap[o.orderId] && lastStatusMap[o.orderId] !== o.status) {
+            showKzNotification(`ऑर्डर ${o.orderId} अपडेट`, `नया स्टेटस: ${getStatusText(o.status)}`);
+          }
+          lastStatusMap[o.orderId] = o.status;
+
+          const isOnTheWay = (o.status === "picked_up" || o.status === "on_the_way");
+          return `
+            <div class="card" style="margin-bottom:10px;">
+              <div class="row">
+                <strong>#${o.orderId}</strong>
+                ${isOnTheWay
+                  ? `<span class="badge badge-way" onclick="openLiveMap('${o.orderId}', ${o.customerGPS?.lat || 28.0279}, ${o.customerGPS?.lng || 79.6606})">🛵 On the Way (ट्रैक करें)</span>`
+                  : `<span class="badge">${getStatusText(o.status)}</span>`
+                }
+              </div>
+              <p style="font-size:0.83rem; color:var(--muted); margin:6px 0;">
+                ${(o.items || []).map(i => `${i.name} × ${i.qty}`).join(", ")}
+              </p>
+              <div class="row" style="font-size:0.85rem;">
+                <span>कुल: <strong>₹${o.total}</strong> (${o.paymentMethod})</span>
+                <small style="color:var(--muted)">${new Date(o.createdAt).toLocaleTimeString()}</small>
+              </div>
+            </div>`;
+        }).join("");
+      });
+    }
+
+    function getStatusText(s) {
+      const map = {
+        awaiting_payment_verification: "💳 पेमेंट वेरिफाई हो रहा है",
+        placed: "🕒 ऑर्डर प्राप्त हुआ",
+        preparing: "🍳 खाना बन रहा है",
+        picked_up: "🛵 On the Way",
+        on_the_way: "🛵 On the Way",
+        delivered: "✅ डिलीवर हो गया",
+        rejected: "❌ रद्द हुआ"
+      };
+      return map[s] || s;
+    }
+
+    // ========= 9. In-Built Live Map (Leaflet) =========
+    function openLiveMap(orderId, destLat, destLng) {
+      document.getElementById("mapModal").classList.add("show");
+      document.getElementById("mapOrderInfo").innerText = `ऑर्डर #${orderId} — राइडर की लाइव लोकेशन`;
+      setTimeout(() => {
+        if (!mapInstance) {
+          mapInstance = L.map("liveMap").setView([destLat, destLng], 15);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "© OpenStreetMap"
+          }).addTo(mapInstance);
+        } else {
+          mapInstance.setView([destLat, destLng], 15);
+          mapInstance.invalidateSize();
+        }
+        if (destMarker) mapInstance.removeLayer(destMarker);
+        destMarker = L.marker([destLat, destLng]).addTo(mapInstance).bindPopup("📍 आपका पता").openPopup();
+
+        const ref = db.ref(`orders/${orderId}/riderLocation`);
+        if (activeTrackUnsub) activeTrackUnsub.off();
+        activeTrackUnsub = ref;
+        ref.on("value", snap => {
+          const loc = snap.val();
+          if (loc && loc.lat && loc.lng) {
+            if (riderMarker) {
+              riderMarker.setLatLng([loc.lat, loc.lng]);
+            } else {
+              riderMarker = L.marker([loc.lat, loc.lng]).addTo(mapInstance).bindPopup("🛵 राइडर यहाँ हैं").openPopup();
+            }
+            const bounds = L.latLngBounds([[destLat, destLng], [loc.lat, loc.lng]]);
+            mapInstance.fitBounds(bounds, { padding: [40, 40] });
+          }
+        });
+      }, 250);
+    }
+
+    function closeLiveMap() {
+      document.getElementById("mapModal").classList.remove("show");
+      if (activeTrackUnsub) activeTrackUnsub.off();
+    }
+
+    // ========= 10. Init =========
+    window.addEventListener("load", () => {
+      setupKzNotificationChannel();
+      loadMenu();
+      if (!localStorage.getItem("kz_perm_prompted")) {
+        setTimeout(openPermissionScreen, 600);
+      }
+      listenMyOrders();
+    });
+  </script>
+
+  <!-- === Katra Zayka In-App Update Pop-up (English) === -->
+  <div id="kzUpdateOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:99999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; width:100%; max-width:380px; border-radius:16px; padding:20px; text-align:center; border:3px solid #0f5132; font-family:system-ui,sans-serif;">
+      <h2 style="color:#0f5132; margin-bottom:8px;">🚀 Update Available!</h2>
+      <p id="kzUpdateMsg" style="font-size:0.9rem; color:#333; margin-bottom:10px;">
+        A new version of Katra Zayka is available. Update now for the latest features and improvements.
+      </p>
+      <p style="font-size:0.82rem; color:#666; margin-bottom:16px;">
+        Current Version: <strong id="kzCurrVer">1</strong> &nbsp;|&nbsp; Latest Version: <strong id="kzNewVer" style="color:#e65c00;">-</strong>
+      </p>
+      <a id="kzUpdateBtn" href="#" target="_blank" style="display:block; width:100%; padding:12px; background:#e65c00; color:#fff; font-weight:700; text-decoration:none; border-radius:10px; margin-bottom:8px;">
+        ⬇️ Update Now
+      </a>
+      <button id="kzLaterBtn" onclick="document.getElementById('kzUpdateOverlay').style.display='none'" style="width:100%; padding:10px; background:transparent; color:#0f5132; border:1.5px solid #0f5132; font-weight:700; border-radius:10px; cursor:pointer;">
+        Later
+      </button>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    const KZ_APP_KEY = "customer";
+    const KZ_CURRENT_VERSION = 1;
+
+    function checkKzAppUpdate() {
+      if (typeof firebase === "undefined" || !firebase.database) return;
+      firebase.database().ref(`app_updates/${KZ_APP_KEY}`).on("value", snap => {
+        const data = snap.val();
+        if (!data) return;
+        const latestVer = Number(data.versionCode || 0);
+        const apkUrl = data.apkUrl || "";
+        if (latestVer > KZ_CURRENT_VERSION && apkUrl) {
+          document.getElementById("kzCurrVer").innerText = KZ_CURRENT_VERSION;
+          document.getElementById("kzNewVer").innerText = latestVer;
+          if (data.message) document.getElementById("kzUpdateMsg").innerText = data.message;
+          document.getElementById("kzUpdateBtn").href = apkUrl;
+          document.getElementById("kzLaterBtn").style.display = data.forceUpdate ? "none" : "block";
+          document.getElementById("kzUpdateOverlay").style.display = "flex";
+        }
+      });
+    }
+
+    window.addEventListener("load", () => setTimeout(checkKzAppUpdate, 1500));
+  })();
+  </script>
+</body>
+</html>
