@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Katra Zayka Partner — Restaurant App</title>
+  <title>Katra Zayka Partner — Restaurant App | Barkati Tech</title>
   <!-- Leaflet In-Built Live Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <!-- Firebase Compat SDK -->
+  <!-- Firebase Compat SDK (No Module Error in Android WebView / APK) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <!-- PDF & Excel Export Libraries -->
@@ -16,161 +16,175 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style>
     :root {
-      --primary: #0f5132;
-      --accent: #e65c00;
-      --bg: #f4f6f5;
-      --card: #ffffff;
-      --text: #1c2421;
-      --muted: #66736e;
-      --border: #dfe5e2;
-      --danger: #dc3545;
+      --saffron:#e85d04; --saffron-soft:#fff0e5; --emerald:#0f5132; --emerald-light:#198754;
+      --emerald-soft:#e9f5ef; --cream:#fff8f0; --card:#fff; --text:#1c2420;
+      --muted:#606d66; --border:#eadfd2; --red:#dc2626; --amber:#d97706; --gold:#d4af37; --blue:#2563eb;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
-    header {
-      background: linear-gradient(135deg, var(--primary), #198754);
-      color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 100;
-      display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
-    }
-    header h1 { font-size: 1.12rem; letter-spacing: 0.3px; }
-    header small { display: block; font-size: 0.72rem; opacity: 0.9; }
-    .container { padding: 12px; max-width: 680px; margin: auto; }
-    .card {
-      background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px;
-      border: 1px solid var(--border); box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-    }
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .stat-box {
-      background: #fff; border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 8px; text-align: center;
-    }
-    .stat-box strong { display: block; font-size: 1.2rem; color: var(--primary); }
-    .stat-box span { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
-    .btn {
-      width: 100%; padding: 11px; border: none; border-radius: 10px; font-weight: 700;
-      font-size: 0.92rem; cursor: pointer; background: var(--primary); color: #fff;
-      transition: 0.15s;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-accent { background: var(--accent); }
-    .btn-danger { background: var(--danger); }
-    .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
-    .btn-sm { padding: 7px 12px; font-size: 0.82rem; width: auto; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 0.74rem;
-      font-weight: 700; background: #e9f5ee; color: var(--primary);
-    }
-    .badge-new { background: #fff3e6; color: var(--accent); border: 1px solid var(--accent); animation: pulse 1.2s infinite; }
-    .badge-done { background: #e9f5ee; color: #0f5132; }
-    .badge-cancel { background: #fdecea; color: var(--danger); }
-    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-    .order-card { border-left: 4px solid var(--primary); }
-    .order-card.new-alert { border-left-color: var(--accent); background: #fffaf5; }
-    .items-box {
-      background: #f8faf9; border-radius: 8px; padding: 8px 10px; margin: 8px 0;
-      font-size: 0.85rem; border: 1px solid var(--border);
-    }
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-      border-top: 1px solid var(--border); display: flex; z-index: 100;
-    }
-    .nav-btn {
-      flex: 1; padding: 10px 4px; text-align: center; font-size: 0.75rem; font-weight: 600;
-      color: var(--muted); background: none; border: none; cursor: pointer;
-    }
-    .nav-btn.active { color: var(--primary); }
-    .overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 999;
-      display: none; align-items: center; justify-content: center; padding: 14px;
-    }
-    .overlay.show { display: flex; }
-    .modal {
-      background: #fff; width: 100%; max-width: 520px; border-radius: 16px;
-      padding: 16px; max-height: 92vh; overflow-y: auto;
-    }
-    #partnerLiveMap { width: 100%; height: 340px; border-radius: 12px; border: 1px solid var(--border); margin: 10px 0; }
-    .hidden { display: none !important; }
-    .perm-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px; background: #f8faf9; border-radius: 10px; margin-bottom: 8px;
-      border: 1px solid var(--border);
-    }
-    .export-bar { display: flex; gap: 8px; margin-bottom: 12px; }
-    .input {
-      width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--border);
-      font-size: 0.9rem; margin-top: 6px; margin-bottom: 10px;
-    }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; background:var(--cream); color:var(--text); padding-bottom:84px; }
+    header { background:linear-gradient(125deg,var(--emerald),#146c43); color:#fff; padding:12px 14px; position:sticky; top:0; z-index:30; border-bottom:3px solid var(--saffron); box-shadow:0 3px 12px rgba(15,81,50,.22); }
+    .hdr-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .brand h1 { margin:0; font-size:17px; line-height:1.1; }
+    .brand small { font-size:11px; color:#ffe0c2; display:block; }
+    .lang-btn { background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.45); padding:5px 10px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer; }
+    .container { max-width:920px; margin:0 auto; padding:12px; }
+    .stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
+    .stat-box { background:#fff; border:1px solid var(--border); border-radius:12px; padding:10px 6px; text-align:center; box-shadow:0 1px 4px rgba(15,81,50,.05); }
+    .stat-box strong { display:block; font-size:1.15rem; color:var(--emerald); }
+    .stat-box span { font-size:11px; color:var(--muted); font-weight:600; }
+    .card { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 2px 10px rgba(15,81,50,.07); border:1px solid var(--border); }
+    .order-card { border-left:4px solid var(--emerald); }
+    .order-card.new-alert { border-left-color:var(--saffron); background:#fffaf5; }
+    .tag { padding:3px 8px; border-radius:999px; font-size:10px; font-weight:700; color:#fff; display:inline-block; }
+    .tag-open { background:var(--emerald-light); } .tag-closed { background:var(--red); }
+    .tag-new { background:var(--saffron); animation:pulse 1.2s infinite; }
+    .tag-prep { background:var(--blue); } .tag-ready { background:var(--amber); }
+    .tag-veg { background:var(--emerald-light); } .tag-nonveg { background:var(--red); }
+    @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.05); } }
+    input,select,textarea { width:100%; padding:10px 12px; border:1px solid #d5c9ba; border-radius:10px; font-size:13px; margin-bottom:8px; background:#fff; color:var(--text); }
+    button.btn,a.btn { padding:8px 12px; border:none; border-radius:9px; font-weight:600; cursor:pointer; font-size:12px; display:inline-flex; align-items:center; justify-content:center; gap:5px; text-decoration:none; }
+    .btn-saffron { background:var(--saffron); color:#fff; } .btn-emerald { background:var(--emerald); color:#fff; }
+    .btn-red { background:var(--red); color:#fff; } .btn-amber { background:var(--amber); color:#fff; }
+    .btn-outline { background:#fff; color:var(--emerald); border:1px solid var(--emerald); }
+    .btn-soft { background:var(--saffron-soft); color:#a84100; border:1px solid #ffd2b3; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .between { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .dish-item { border-top:1px dashed var(--border); padding:10px 0; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .dish-item:first-child { border-top:none; }
+    .dish-img { width:56px; height:56px; object-fit:cover; border-radius:10px; border:1px solid #eee; flex-shrink:0; background:#f3ece4; }
+    nav.bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:2px solid var(--saffron); display:flex; justify-content:space-around; padding:7px 4px 10px; z-index:30; }
+    nav.bottom-nav button { background:none; border:none; font-size:11px; font-weight:600; color:var(--muted); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; }
+    nav.bottom-nav button.active { color:var(--saffron); }
+    #authScreen { position:fixed; inset:0; background:linear-gradient(155deg,var(--emerald),#062919); display:flex; align-items:center; justify-content:center; z-index:60; padding:14px; overflow-y:auto; }
+    .auth-box { background:#fff; width:100%; max-width:410px; padding:18px; border-radius:18px; border-top:5px solid var(--saffron); }
+    .auth-tabs { display:flex; gap:6px; margin-bottom:12px; }
+    .auth-tab { flex:1; padding:8px; border-radius:9px; border:1px solid var(--border); background:#f8f4ef; font-weight:700; font-size:12px; cursor:pointer; color:var(--muted); }
+    .auth-tab.active { background:var(--emerald); color:#fff; border-color:var(--emerald); }
+    .popup-overlay { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:120; display:flex; align-items:center; justify-content:center; padding:16px; }
+    .popup-card { background:#fff; width:100%; max-width:360px; border-radius:16px; padding:20px; text-align:center; border-top:5px solid var(--saffron); box-shadow:0 20px 50px rgba(0,0,0,.35); }
+    .map-modal-card { background:#fff; width:100%; max-width:500px; border-radius:16px; padding:14px; max-height:92vh; overflow-y:auto; }
+    #riderTrackMap { width:100%; height:330px; border-radius:12px; border:1px solid var(--border); margin:10px 0; }
+    .perm-row { display:flex; justify-content:space-between; align-items:center; padding:9px 10px; background:#f8faf9; border-radius:10px; margin-bottom:8px; border:1px solid var(--border); font-size:12px; text-align:left; }
+    .export-bar { display:flex; gap:8px; margin-bottom:12px; }
+    .hidden { display:none !important; }
+    footer { text-align:center; font-size:11px; color:var(--muted); padding:10px 0 18px; }
   </style>
 </head>
 <body>
+  <!-- ACTION POPUP -->
+  <div id="actionPopup" class="popup-overlay hidden" onclick="this.classList.add('hidden')">
+    <div class="popup-card" onclick="event.stopPropagation()">
+      <div id="popIcon" style="font-size:38px; margin-bottom:6px;">✅</div>
+      <h3 id="popTitle" style="margin:0 0 6px; color:var(--emerald);">सफल!</h3>
+      <p id="popMsg" style="font-size:13px; color:var(--muted); margin:0 0 14px; white-space:pre-line;"></p>
+      <button class="btn btn-saffron" style="width:100%; padding:10px;" onclick="document.getElementById('actionPopup').classList.add('hidden')">ठीक है</button>
+    </div>
+  </div>
 
-  <!-- First-Time Permission Setup Screen -->
-  <div id="permissionOverlay" class="overlay">
-    <div class="modal">
-      <h2 style="color:var(--primary); margin-bottom:6px;">🔐 ज़रूरी अनुमतियाँ (Permissions)</h2>
-      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:14px;">
-        बैकग्राउंड में नया ऑर्डर अलर्ट, फ़्लैश पॉप-अप, रिंगटोन और लाइव मैप ट्रैकिंग के लिए कृपया सभी अनुमतियाँ दें:
+  <!-- FIRST-TIME PERMISSION SETUP SCREEN -->
+  <div id="permissionOverlay" class="popup-overlay hidden">
+    <div class="map-modal-card">
+      <h3 style="margin:0 0 6px; color:var(--emerald);">🔐 ज़रूरी अनुमतियाँ (Permissions)</h3>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 12px;">
+        नए ऑर्डर के फ़्लैश पॉप-अप अलार्म, लाइव मैप ट्रैकिंग और डिश फ़ोटो अपलोड के लिए कृपया अनुमति दें:
       </p>
       <div class="perm-row">
         <div><strong>🔔 Notifications & Urgent Alerts</strong><br><small style="color:var(--muted)">फ़्लैश पॉप-अप व Accept/Reject बटन के लिए</small></div>
-        <span id="pNotifStatus" class="badge">Pending</span>
+        <span id="pNotifStatus" class="tag tag-ready">Pending</span>
       </div>
       <div class="perm-row">
-        <div><strong>📍 Location / GPS</strong><br><small style="color:var(--muted)">इन-बिल्ट मैप पर राइडर ट्रैक करने के लिए</small></div>
-        <span id="pLocStatus" class="badge">Pending</span>
+        <div><strong>📍 Location / GPS</strong><br><small style="color:var(--muted)">राइडर ट्रैकिंग मैप के लिए</small></div>
+        <span id="pLocStatus" class="tag tag-ready">Pending</span>
       </div>
       <div class="perm-row">
-        <div><strong>📷 Camera & Gallery</strong><br><small style="color:var(--muted)">मेन्यू/बिल फोटो के लिए</small></div>
-        <span class="badge">Ready</span>
+        <div><strong>📷 Camera & Gallery</strong><br><small style="color:var(--muted)">मेन्यू डिश की फ़ोटो अपलोड करने के लिए</small></div>
+        <span class="tag tag-open">Ready</span>
       </div>
       <div class="perm-row">
         <div><strong>🔋 Background Running</strong><br><small style="color:var(--muted)">App Info → Battery → Unrestricted चुनें</small></div>
-        <span class="badge">Guide</span>
+        <span class="tag tag-veg">Guide</span>
       </div>
-      <button class="btn" onclick="grantAllPermissions()">✅ Allow All Permissions (अनुमति दें)</button>
-      <button class="btn btn-outline" style="margin-top:8px;" onclick="closePermissionScreen()">बाद में करें (Skip)</button>
+      <button class="btn btn-emerald" style="width:100%; padding:10px;" onclick="grantAllPermissions()">✅ Allow All Permissions</button>
+      <button class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="closePermissionScreen()">बाद में करें (Skip)</button>
     </div>
   </div>
 
-  <!-- Incoming New Order Urgent Popup -->
-  <div id="alarmPopup" class="overlay">
-    <div class="modal" style="border: 3px solid var(--accent);">
-      <h2 style="color:var(--accent); text-align:center; margin-bottom:6px;">🔔 नया ऑर्डर आया है!</h2>
-      <p id="alarmOrderText" style="text-align:center; font-size:0.92rem; margin-bottom:14px; font-weight:600;"></p>
+  <!-- INCOMING NEW ORDER ALARM POPUP -->
+  <div id="alarmPopup" class="popup-overlay hidden">
+    <div class="popup-card" style="border:3px solid var(--saffron);">
+      <h2 style="color:var(--saffron); margin:0 0 6px;">🔔 नया ऑर्डर आया है!</h2>
+      <p id="alarmOrderText" style="font-size:13px; font-weight:600; margin:0 0 14px; white-space:pre-line;"></p>
       <div class="row" style="gap:10px;">
-        <button class="btn" style="flex:1;" onclick="respondAlarm('accept')">✅ Accept (स्वीकार करें)</button>
-        <button class="btn btn-danger" style="flex:1;" onclick="respondAlarm('reject')">❌ Reject (अस्वीकार)</button>
+        <button class="btn btn-emerald" style="flex:1; padding:11px;" onclick="respondAlarm('accept')">✅ Accept</button>
+        <button class="btn btn-red" style="flex:1; padding:11px;" onclick="respondAlarm('reject')">❌ Reject</button>
       </div>
     </div>
   </div>
 
-  <!-- In-Built Live Rider Tracking Map Modal -->
-  <div id="mapModal" class="overlay">
-    <div class="modal">
-      <div class="row">
-        <h3 style="color:var(--primary);">🗺️ राइडर लाइव लोकेशन</h3>
-        <button class="btn btn-sm btn-outline" onclick="closeLiveMap()">✖ बंद करें</button>
+  <!-- IN-BUILT LIVE RIDER TRACKING MAP MODAL -->
+  <div id="mapModal" class="popup-overlay hidden">
+    <div class="map-modal-card">
+      <div class="between">
+        <h3 style="margin:0; color:var(--emerald);">🗺️ लाइव राइडर ट्रैकिंग</h3>
+        <button class="btn btn-outline" onclick="closeLiveMap()">✖ बंद करें</button>
       </div>
-      <p id="mapOrderInfo" style="font-size:0.83rem; color:var(--muted); margin-top:4px;"></p>
-      <div id="partnerLiveMap"></div>
-      <p style="font-size:0.78rem; color:var(--muted);">
-        🟢 हरा पिन = कस्टमर लोकेशन | 🛵 नारंगी पिन = राइडर की मौजूदा लोकेशन
-      </p>
+      <p id="mapOrderInfo" style="font-size:12px; color:var(--muted); margin:4px 0 0;"></p>
+      <div id="riderTrackMap"></div>
+      <p style="font-size:11px; color:var(--muted); margin:0;">📍 कस्टमर पता (Destination) | 🛵 राइडर की लाइव लोकेशन</p>
+    </div>
+  </div>
+
+  <!-- AUTH SCREEN (LOGIN / REGISTER / FORGOT OTP) -->
+  <div id="authScreen">
+    <div class="auth-box">
+      <div style="text-align:center; margin-bottom:12px;">
+        <h2 style="margin:0; color:var(--emerald);">🍽️ Katra Zayka Partner</h2>
+        <p style="margin:4px 0 0; color:var(--muted); font-size:12px;">Barkati Tech • रेस्टोरेंट पार्टनर पैनल</p>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuth('login',this)">लॉगिन</button>
+        <button class="auth-tab" onclick="switchAuth('register',this)">नया रेस्टोरेंट</button>
+        <button class="auth-tab" onclick="switchAuth('forgot',this)">Forgot?</button>
+      </div>
+      <div id="formLogin">
+        <input type="tel" id="loginPhone" placeholder="मोबाइल नंबर (10 अंक)" inputmode="numeric" />
+        <input type="password" id="loginPass" placeholder="पासवर्ड दर्ज करें" />
+        <button class="btn btn-saffron" style="width:100%; padding:11px;" onclick="doLogin()">🔐 पार्टनर लॉगिन करें</button>
+      </div>
+      <div id="formRegister" class="hidden">
+        <input type="text" id="regRestName" placeholder="रेस्टोरेंट का नाम" />
+        <input type="text" id="regOwnerName" placeholder="मालिक का नाम" />
+        <input type="tel" id="regPhone" placeholder="मोबाइल नंबर (10 अंक)" inputmode="numeric" />
+        <input type="password" id="regPass" placeholder="पासवर्ड बनाएं (4+ अक्षर)" />
+        <input type="text" id="regAddr" placeholder="रेस्टोरेंट का पूरा पता" />
+        <button class="btn btn-emerald" style="width:100%; padding:11px;" onclick="doRegister()">✅ रजिस्टर करें</button>
+      </div>
+      <div id="formForgot" class="hidden">
+        <input type="tel" id="fgPhone" placeholder="रजिस्टर्ड मोबाइल नंबर (10 अंक)" inputmode="numeric" />
+        <button class="btn btn-amber" style="width:100%; margin-bottom:8px;" onclick="requestForgotOtp()">📲 OTP रिक्वेस्ट भेजें</button>
+        <input type="tel" id="fgOtp" placeholder="4-अंकों का OTP" inputmode="numeric" />
+        <input type="password" id="fgNewPass" placeholder="नया पासवर्ड लिखें" />
+        <button class="btn btn-emerald" style="width:100%;" onclick="resetPasswordWithOtp()">🔁 पासवर्ड रीसेट करें</button>
+      </div>
     </div>
   </div>
 
   <header>
-    <div>
-      <h1>🏪 Katra Zayka Partner</h1>
-      <small>by Barkati Tech • रेस्टोरेंट पैनल</small>
+    <div class="hdr-top">
+      <div class="brand">
+        <h1 id="hdrRestName">🍽️ Katra Zayka Partner</h1>
+        <small>by Barkati Tech • रेस्टोरेंट कंट्रोल पैनल</small>
+      </div>
+      <div class="row">
+        <button class="lang-btn" id="shopToggleBtn" onclick="toggleShopStatus()">🔴 CLOSED</button>
+        <button class="lang-btn" onclick="stopKzAlarm(); pop('Mute','अलार्म बंद कर दिया गया।','🔕')">🔕 Mute</button>
+      </div>
     </div>
-    <button class="btn btn-sm" style="background:rgba(255,255,255,0.2); border:1px solid #fff;" onclick="stopKzAlarm(); alert('अलार्म बंद किया गया');">🔕 Mute</button>
   </header>
 
   <div class="container">
-    <!-- Quick Today Stats -->
+    <!-- Quick Stats Dashboard -->
     <div class="stats-grid">
       <div class="stat-box">
         <strong id="statTodayCount">0</strong>
@@ -181,438 +195,91 @@
         <span>आज की बिक्री</span>
       </div>
       <div class="stat-box">
-        <strong id="statPendingCount" style="color:var(--accent);">0</strong>
+        <strong id="statPendingCount" style="color:var(--saffron);">0</strong>
         <span>पेंडिंग / नए</span>
       </div>
     </div>
 
     <!-- Export Buttons (PDF & Excel with Logo & Header) -->
     <div class="export-bar">
-      <button class="btn btn-accent" onclick="exportPartnerPDF()">📄 PDF डाउनलोड</button>
-      <button class="btn" onclick="exportPartnerExcel()">📊 Excel (.xlsx) डाउनलोड</button>
+      <button class="btn btn-saffron" style="flex:1;" onclick="exportPartnerPDF()">📄 PDF डाउनलोड</button>
+      <button class="btn btn-emerald" style="flex:1;" onclick="exportPartnerExcel()">📊 Excel (.xlsx)</button>
     </div>
 
-    <!-- TAB 1: TODAY ORDERS -->
+    <!-- TAB 1: TODAY'S ORDERS -->
     <div id="tabToday">
-      <div class="row" style="margin-bottom:8px;">
-        <h3 style="font-size:1rem;">🕒 आज के ऑर्डर (Today's Orders)</h3>
-        <button class="btn btn-sm btn-outline" onclick="openPermissionScreen()">🔐 Permissions</button>
+      <div class="between" style="margin-bottom:8px;">
+        <h3 style="margin:0; font-size:15px; color:var(--emerald);">🔔 आज के ऑर्डर (Today's Orders)</h3>
+        <button class="btn btn-outline" onclick="openPermissionScreen()">🔐 Permissions</button>
       </div>
       <div id="todayOrdersList">
-        <div class="card"><p style="color:var(--muted); font-size:0.88rem;">आज के ऑर्डर लोड हो रहे हैं...</p></div>
+        <div class="card"><p style="color:var(--muted); font-size:13px; margin:0;">आज के ऑर्डर लोड हो रहे हैं...</p></div>
       </div>
     </div>
 
     <!-- TAB 2: PAST ORDERS HISTORY -->
-    <div id="tabPast" class="hidden">
+    <div id="tabHistory" class="hidden">
       <div class="card">
-        <h3 style="font-size:1rem; margin-bottom:6px;">📚 पिछले ऑर्डर (Past Orders History)</h3>
-        <input type="text" id="searchPast" class="input" placeholder="ऑर्डर नंबर (KZ-1001) या नाम से खोजें..." oninput="renderOrders()" />
+        <h3 style="margin:0 0 8px; font-size:15px; color:var(--emerald);">📅 पुरानी हिस्ट्री (Past Orders)</h3>
+        <input type="text" id="searchHist" placeholder="🔍 ऑर्डर नंबर (KZ-1001) या नाम से खोजें..." oninput="renderOrders()" style="margin:0;" />
       </div>
-      <div id="pastOrdersList">
-        <div class="card"><p style="color:var(--muted); font-size:0.88rem;">पिछला रिकॉर्ड लोड हो रहा है...</p></div>
+      <div id="historyOrdersList">
+        <div class="card"><p style="color:var(--muted); font-size:13px; margin:0;">कोई पुरानी हिस्ट्री नहीं मिली।</p></div>
       </div>
     </div>
+
+    <!-- TAB 3: MENU MANAGEMENT -->
+    <div id="tabMenu" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:15px; color:var(--emerald);">➕ नई डिश जोड़ें</h3>
+        <input type="text" id="dName" placeholder="डिश का नाम (जैसे: चिकन बिरयानी)" />
+        <div class="grid2">
+          <select id="dType">
+            <option value="veg">🟢 Veg</option>
+            <option value="nonveg">🔴 Non-Veg</option>
+          </select>
+          <select id="dCat">
+            <option value="Biryani">🍛 Biryani</option>
+            <option value="Fast Food">🍔 Fast Food</option>
+            <option value="Thali">🍽️ Thali</option>
+            <option value="Sweets">🍨 Sweets</option>
+            <option value="Drinks">🥤 Drinks</option>
+          </select>
+          <input type="number" id="dHalf" placeholder="Half रेट (₹)" inputmode="numeric" />
+          <input type="number" id="dFull" placeholder="Full रेट (₹)" inputmode="numeric" />
+        </div>
+        <label style="font-size:11px; font-weight:600; color:var(--muted);">डिश की फ़ोटो (वैकल्पिक):</label>
+        <input type="file" accept="image/*" onchange="handleDishImg(this)" />
+        <button class="btn btn-emerald" style="width:100%; padding:10px;" onclick="addMenuDish()">✅ मेन्यू में जोड़ें</button>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:15px; color:var(--emerald);">📋 आपका मेन्यू</h3>
+        <div id="menuList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: PROFILE -->
+    <div id="tabProfile" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 6px; color:var(--emerald);" id="profRestName">रेस्टोरेंट</h3>
+        <p style="margin:0 0 10px; font-size:13px; color:var(--muted);" id="profDetails"></p>
+        <div class="row">
+          <a class="btn btn-soft" target="_blank" href="https://wa.me/918175873753?text=Hello%20Katra%20Zayka%20Admin">💬 Admin WhatsApp सपोर्ट</a>
+          <button class="btn btn-red" onclick="doLogout()">🚪 लॉगआउट</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>© 2026 Katra Zayka Partner • Powered by <strong>Barkati Tech</strong></footer>
   </div>
 
   <!-- Bottom Navigation -->
-  <div class="bottom-nav">
-    <button class="nav-btn active" id="navToday" onclick="switchTab('today')">🕒 आज के ऑर्डर</button>
-    <button class="nav-btn" id="navPast" onclick="switchTab('past')">📚 पुरानी हिस्ट्री</button>
-  </div>
-
-  <script>
-    // ========= 1. Firebase Config =========
-    const firebaseConfig = {
-      databaseURL: "https://katra-zayka-default-rtdb.asia-southeast1.firebasedatabase.app/"
-    };
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-
-    // ========= 2. Global State =========
-    let allOrders = [];
-    let notifiedOrderIds = new Set(JSON.parse(localStorage.getItem("kz_partner_seen") || "[]"));
-    let activeAlarmOrderId = null;
-    let alarmTimer = null;
-    let audioCtx = null;
-    let mapInstance = null;
-    let riderMarker = null;
-    let destMarker = null;
-    let activeTrackUnsub = null;
-
-    const todayKey = () => new Date().toISOString().slice(0, 10);
-
-    // ========= 3. Generate Clean Brand Logo Data URL (for PDF Header) =========
-    function getBrandLogoDataUrl() {
-      const c = document.createElement("canvas");
-      c.width = 180; c.height = 180;
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, 180, 180);
-      ctx.beginPath();
-      ctx.arc(90, 90, 78, 0, Math.PI * 2);
-      ctx.fillStyle = "#0f5132";
-      ctx.fill();
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = "#e65c00";
-      ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 56px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("KZ", 90, 82);
-      ctx.font = "bold 18px system-ui, sans-serif";
-      ctx.fillStyle = "#ffd7a8";
-      ctx.fillText("KATRA ZAYKA", 90, 128);
-      return c.toDataURL("image/png");
-    }
-
-    // ========= 4. Urgent High-Importance Notification Channel + Actions =========
-    async function setupUrgentNotifications() {
-      const LN = window.Capacitor?.Plugins?.LocalNotifications;
-      if (!LN) return;
-      try {
-        await LN.createChannel({
-          id: "katra_orders_urgent",
-          name: "Katra Zayka Urgent Orders",
-          description: "नए ऑर्डर के लिए हाई-प्रायोरिटी फ़्लैश अलर्ट",
-          importance: 5,
-          visibility: 1,
-          vibration: true,
-          lights: true
-        });
-        await LN.registerActionTypes({
-          types: [{
-            id: "ORDER_ACTIONS",
-            actions: [
-              { id: "accept", title: "✅ Accept" },
-              { id: "reject", title: "❌ Reject", destructive: true }
-            ]
-          }]
-        });
-        LN.addListener("localNotificationActionPerformed", (ev) => {
-          const orderId = ev.notification?.extra?.orderId;
-          if (!orderId) return;
-          if (ev.actionId === "accept") updateOrderStatus(orderId, "preparing");
-          else if (ev.actionId === "reject") updateOrderStatus(orderId, "rejected");
-          stopKzAlarm();
-        });
-      } catch (e) { console.log("LN setup:", e); }
-    }
-
-    function playAlarmTone() {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-        osc.frequency.setValueAtTime(1180, audioCtx.currentTime + 0.18);
-        gain.gain.setValueAtTime(0.65, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.55);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + 0.6);
-        if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
-      } catch (e) {}
-    }
-
-    async function triggerNewOrderAlert(order) {
-      activeAlarmOrderId = order.orderId;
-      document.getElementById("alarmOrderText").innerText =
-        `ऑर्डर #${order.orderId} • ${order.customerName} • ₹${order.total} (${order.paymentMethod})`;
-      document.getElementById("alarmPopup").classList.add("show");
-
-      playAlarmTone();
-      if (alarmTimer) clearInterval(alarmTimer);
-      alarmTimer = setInterval(playAlarmTone, 1400);
-
-      try {
-        const LN = window.Capacitor?.Plugins?.LocalNotifications;
-        if (LN) {
-          await LN.schedule({
-            notifications: [{
-              id: Math.floor(Date.now() % 100000),
-              title: `🔔 नया ऑर्डर #${order.orderId}`,
-              body: `${order.customerName} • ₹${order.total} (${order.paymentMethod})`,
-              channelId: "katra_orders_urgent",
-              actionTypeId: "ORDER_ACTIONS",
-              ongoing: true,
-              autoCancel: false,
-              extra: { orderId: order.orderId },
-              smallIcon: "ic_launcher",
-              schedule: { at: new Date(Date.now() + 200) }
-            }]
-          });
-        } else if ("Notification" in window && Notification.permission === "granted") {
-          new Notification(`🔔 नया ऑर्डर #${order.orderId}`, {
-            body: `${order.customerName} • ₹${order.total}`
-          });
-        }
-      } catch (e) {}
-    }
-
-    function stopKzAlarm() {
-      if (alarmTimer) { clearInterval(alarmTimer); alarmTimer = null; }
-      if (navigator.vibrate) navigator.vibrate(0);
-      document.getElementById("alarmPopup").classList.remove("show");
-    }
-
-    function respondAlarm(action) {
-      if (activeAlarmOrderId) {
-        updateOrderStatus(activeAlarmOrderId, action === "accept" ? "preparing" : "rejected");
-        activeAlarmOrderId = null;
-      }
-      stopKzAlarm();
-    }
-
-    // ========= 5. Permission Setup =========
-    function openPermissionScreen() {
-      document.getElementById("permissionOverlay").classList.add("show");
-    }
-    function closePermissionScreen() {
-      localStorage.setItem("kz_partner_perm", "1");
-      document.getElementById("permissionOverlay").classList.remove("show");
-    }
-    async function grantAllPermissions() {
-      try {
-        const LN = window.Capacitor?.Plugins?.LocalNotifications;
-        if (LN) {
-          const r = await LN.requestPermissions();
-          document.getElementById("pNotifStatus").innerText = r.display === "granted" ? "Allowed ✅" : "Denied";
-        } else if ("Notification" in window) {
-          const p = await Notification.requestPermission();
-          document.getElementById("pNotifStatus").innerText = p === "granted" ? "Allowed ✅" : "Denied";
-        }
-      } catch (e) {}
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          () => { document.getElementById("pLocStatus").innerText = "Allowed ✅"; },
-          () => { document.getElementById("pLocStatus").innerText = "Enable GPS"; }
-        );
-      }
-      setTimeout(closePermissionScreen, 700);
-    }
-
-    // ========= 6. Listen & Render Orders =========
-    function listenOrders() {
-      db.ref("orders").on("value", snap => {
-        const val = snap.val() || {};
-        allOrders = Object.values(val).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-        allOrders.forEach(o => {
-          if (o.status === "placed" && !notifiedOrderIds.has(o.orderId)) {
-            notifiedOrderIds.add(o.orderId);
-            localStorage.setItem("kz_partner_seen", JSON.stringify([...notifiedOrderIds]));
-            triggerNewOrderAlert(o);
-          }
-        });
-
-        renderOrders();
-      });
-    }
-
-    function renderOrders() {
-      const today = todayKey();
-      const todayOrders = allOrders.filter(o => (o.dateKey || new Date(o.createdAt).toISOString().slice(0, 10)) === today);
-      const pastOrders = allOrders.filter(o => (o.dateKey || new Date(o.createdAt).toISOString().slice(0, 10)) !== today);
-
-      const q = (document.getElementById("searchPast").value || "").toLowerCase();
-      const filteredPast = pastOrders.filter(o =>
-        (o.orderId || "").toLowerCase().includes(q) ||
-        (o.customerName || "").toLowerCase().includes(q)
-      );
-
-      document.getElementById("statTodayCount").innerText = todayOrders.length;
-      const sales = todayOrders.filter(o => o.status !== "rejected").reduce((s, o) => s + (Number(o.total) || 0), 0);
-      document.getElementById("statTodaySales").innerText = `₹${sales}`;
-      const pending = todayOrders.filter(o => o.status === "placed").length;
-      document.getElementById("statPendingCount").innerText = pending;
-
-      document.getElementById("todayOrdersList").innerHTML = todayOrders.length
-        ? todayOrders.map(renderOrderCard).join("")
-        : `<div class="card"><p style="color:var(--muted); font-size:0.88rem;">आज अभी तक कोई ऑर्डर नहीं आया है।</p></div>`;
-
-      document.getElementById("pastOrdersList").innerHTML = filteredPast.length
-        ? filteredPast.map(renderOrderCard).join("")
-        : `<div class="card"><p style="color:var(--muted); font-size:0.88rem;">कोई पुराना ऑर्डर रिकॉर्ड नहीं मिला।</p></div>`;
-    }
-
-    function renderOrderCard(o) {
-      const isNew = o.status === "placed";
-      const badgeClass = isNew ? "badge-new" : (o.status === "delivered" ? "badge-done" : (o.status === "rejected" ? "badge-cancel" : ""));
-      const destLat = o.customerGPS?.lat || 28.0279;
-      const destLng = o.customerGPS?.lng || 79.6606;
-      return `
-        <div class="card order-card ${isNew ? 'new-alert' : ''}">
-          <div class="row">
-            <strong style="font-size:1rem;">#${o.orderId}</strong>
-            <span class="badge ${badgeClass}">${getStatusLabel(o.status)}</span>
-          </div>
-          <p style="font-size:0.85rem; margin-top:6px;">
-            <strong>${o.customerName}</strong> • <a href="tel:${o.customerPhone}" style="color:var(--primary); text-decoration:none;">📞 ${o.customerPhone}</a>
-          </p>
-          <p style="font-size:0.8rem; color:var(--muted); margin-top:2px;">📍 ${o.customerAddress || "-"}</p>
-          <div class="items-box">
-            ${(o.items || []).map(i => `${i.name} × ${i.qty} (₹${i.price * i.qty})`).join("<br>")}
-            <div class="row" style="margin-top:6px; border-top:1px dashed #ccc; padding-top:4px;">
-              <strong>कुल: ₹${o.total}</strong>
-              <small>${o.paymentMethod || "COD"} • ${o.dateKey || ""}</small>
-            </div>
-          </div>
-          <div class="row" style="gap:6px; margin-top:8px;">
-            ${o.status === "placed" ? `
-              <button class="btn btn-sm" style="flex:1;" onclick="updateOrderStatus('${o.orderId}', 'preparing'); stopKzAlarm();">✅ Accept</button>
-              <button class="btn btn-sm btn-danger" style="flex:1;" onclick="updateOrderStatus('${o.orderId}', 'rejected'); stopKzAlarm();">❌ Reject</button>
-            ` : ""}
-            ${o.status === "preparing" ? `
-              <button class="btn btn-sm btn-accent" style="flex:1;" onclick="updateOrderStatus('${o.orderId}', 'ready')">🍽️ Ready for Pickup</button>
-            ` : ""}
-            <button class="btn btn-sm btn-outline" onclick="openLiveMap('${o.orderId}', ${destLat}, ${destLng})">🗺️ राइडर ट्रैक</button>
-          </div>
-        </div>`;
-    }
-
-    function getStatusLabel(s) {
-      const m = {
-        awaiting_payment_verification: "💳 पेमेंट वेरिफाई पेंडिंग",
-        placed: "🔔 नया ऑर्डर",
-        preparing: "🍳 खाना बन रहा है",
-        ready: "📦 पिकअप के लिए तैयार",
-        picked_up: "🛵 On the Way",
-        on_the_way: "🛵 On the Way",
-        delivered: "✅ डिलीवर",
-        rejected: "❌ रद्द"
-      };
-      return m[s] || s;
-    }
-
-    async function updateOrderStatus(orderId, status) {
-      await db.ref(`orders/${orderId}`).update({ status, updatedAt: Date.now() });
-    }
-
-    function switchTab(t) {
-      document.getElementById("tabToday").classList.toggle("hidden", t !== "today");
-      document.getElementById("tabPast").classList.toggle("hidden", t !== "past");
-      document.getElementById("navToday").classList.toggle("active", t === "today");
-      document.getElementById("navPast").classList.toggle("active", t === "past");
-    }
-
-    // ========= 7. In-Built Live Rider Tracking Map =========
-    function openLiveMap(orderId, destLat, destLng) {
-      document.getElementById("mapModal").classList.add("show");
-      document.getElementById("mapOrderInfo").innerText = `ऑर्डर #${orderId} — राइडर की लाइव लोकेशन`;
-      setTimeout(() => {
-        if (!mapInstance) {
-          mapInstance = L.map("partnerLiveMap").setView([destLat, destLng], 15);
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapInstance);
-        } else {
-          mapInstance.setView([destLat, destLng], 15);
-          mapInstance.invalidateSize();
-        }
-        if (destMarker) mapInstance.removeLayer(destMarker);
-        destMarker = L.marker([destLat, destLng]).addTo(mapInstance).bindPopup("📍 कस्टमर पता").openPopup();
-
-        const ref = db.ref(`orders/${orderId}/riderLocation`);
-        if (activeTrackUnsub) activeTrackUnsub.off();
-        activeTrackUnsub = ref;
-        ref.on("value", snap => {
-          const loc = snap.val();
-          if (loc && loc.lat && loc.lng) {
-            if (riderMarker) riderMarker.setLatLng([loc.lat, loc.lng]);
-            else riderMarker = L.marker([loc.lat, loc.lng]).addTo(mapInstance).bindPopup("🛵 राइडर").openPopup();
-            const bounds = L.latLngBounds([[destLat, destLng], [loc.lat, loc.lng]]);
-            mapInstance.fitBounds(bounds, { padding: [40, 40] });
-          }
-        });
-      }, 250);
-    }
-
-    function closeLiveMap() {
-      document.getElementById("mapModal").classList.remove("show");
-      if (activeTrackUnsub) activeTrackUnsub.off();
-    }
-
-    // ========= 8. Export to PDF with Katra Zayka Logo & Header =========
-    function exportPartnerPDF() {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      const logo = getBrandLogoDataUrl();
-
-      doc.addImage(logo, "PNG", 14, 10, 22, 22);
-      doc.setFontSize(18);
-      doc.setTextColor(15, 81, 50);
-      doc.text("KATRA ZAYKA", 42, 19);
-      doc.setFontSize(10);
-      doc.setTextColor(80, 80, 80);
-      doc.text("by Barkati Tech • Food Delivery & Restaurant Network", 42, 25);
-      doc.text(`Partner Order Report | Date: ${new Date().toLocaleString()}`, 42, 31);
-      doc.setDrawColor(15, 81, 50);
-      doc.line(14, 36, 196, 36);
-
-      const rows = allOrders.map(o => [
-        o.orderId || "",
-        o.dateKey || new Date(o.createdAt).toLocaleDateString(),
-        o.customerName || "",
-        o.customerPhone || "",
-        (o.items || []).map(i => `${i.name} x${i.qty}`).join(", "),
-        `Rs. ${o.total || 0}`,
-        o.paymentMethod || "",
-        o.status || ""
-      ]);
-
-      doc.autoTable({
-        startY: 42,
-        head: [["Order ID", "Date", "Customer", "Phone", "Items", "Total", "Payment", "Status"]],
-        body: rows,
-        styles: { fontSize: 8 },
-        headStyles: { fillColor: [15, 81, 50] }
-      });
-
-      doc.save(`Katra_Zayka_Partner_Report_${todayKey()}.pdf`);
-    }
-
-    // ========= 9. Export to Excel (.xlsx) with Header =========
-    function exportPartnerExcel() {
-      const headerRows = [
-        ["KATRA ZAYKA — BY BARKATI TECH"],
-        ["Food Delivery & Restaurant Network — Partner Order History Report"],
-        [`Generated On: ${new Date().toLocaleString()}`],
-        [],
-        ["Order ID", "Date", "Customer Name", "Mobile", "Address", "Items", "Total (INR)", "Payment Mode", "Status"]
-      ];
-      const dataRows = allOrders.map(o => [
-        o.orderId || "",
-        o.dateKey || new Date(o.createdAt).toLocaleDateString(),
-        o.customerName || "",
-        o.customerPhone || "",
-        o.customerAddress || "",
-        (o.items || []).map(i => `${i.name} x${i.qty}`).join(", "),
-        Number(o.total) || 0,
-        o.paymentMethod || "",
-        o.status || ""
-      ]);
-      const ws = XLSX.utils.aoa_to_sheet([...headerRows, ...dataRows]);
-      ws["!cols"] = [{ wch: 12 }, { wch: 12 }, { wch: 18 }, { wch: 14 }, { wch: 24 }, { wch: 30 }, { wch: 12 }, { wch: 12 }, { wch: 16 }];
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Orders Report");
-      XLSX.writeFile(wb, `Katra_Zayka_Partner_Report_${todayKey()}.xlsx`);
-    }
-
-    // ========= 10. Init =========
-    window.addEventListener("load", () => {
-      setupUrgentNotifications();
-      listenOrders();
-      if (!localStorage.getItem("kz_partner_perm")) {
-        setTimeout(openPermissionScreen, 600);
-      }
-      document.addEventListener("click", () => {
-        if (!audioCtx) {
-          try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
-        }
-      }, { once: true });
-    });
-  </script>
+  <nav class="bottom-nav">
+    <button class="active" onclick="switchTab('today', this)"><span>🔔</span><span>आज के ऑर्डर</span></button>
+    <button onclick="switchTab('history', this)"><span>📅</span><span>हिस्ट्री</span></button>
+    <button onclick="switchTab('menu', this)"><span>🍲</span><span>मेन्यू</span></button>
+    <button onclick="switchTab('profile', this)"><span>👤</span><span>प्रोफाइल</span></button>
+  </nav>
 
   <!-- === Katra Zayka Partner In-App Update Pop-up (English) === -->
   <div id="kzUpdateOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:99999; align-items:center; justify-content:center; padding:16px;">
@@ -634,17 +301,511 @@
   </div>
 
   <script>
-  (function() {
-    const KZ_APP_KEY = "partner";
-    const KZ_CURRENT_VERSION = 1;
+    // ========= 1. Firebase Compat Init =========
+    var firebaseConfig = {
+      databaseURL: "https://katra-zayka-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    };
+    var db = null;
+    try {
+      if (typeof firebase !== "undefined") {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+      }
+    } catch (e) { console.log("Firebase init error:", e); }
 
+    // ========= 2. Global State =========
+    var partner = JSON.parse(localStorage.getItem("kz_partner") || "null");
+    var allOrders = [];
+    var myMenu = {};
+    var dishImgData = "";
+    var notifiedOrderIds = new Set(JSON.parse(localStorage.getItem("kz_partner_seen") || "[]"));
+    var activeAlarmOrderId = null;
+    var alarmTimer = null;
+    var audioCtx = null;
+    var mapInstance = null, riderMarker = null, destMarker = null, activeTrackRef = null;
+
+    function todayKey() { return new Date().toISOString().slice(0, 10); }
+
+    function pop(title, msg, icon) {
+      document.getElementById("popIcon").textContent = icon || "✅";
+      document.getElementById("popTitle").textContent = title;
+      document.getElementById("popMsg").textContent = msg;
+      document.getElementById("actionPopup").classList.remove("hidden");
+    }
+
+    function switchAuth(m, btn) {
+      ["formLogin","formRegister","formForgot"].forEach(function(i) { document.getElementById(i).classList.add("hidden"); });
+      document.getElementById(m==="login"?"formLogin":m==="register"?"formRegister":"formForgot").classList.remove("hidden");
+      document.querySelectorAll(".auth-tab").forEach(function(b) { b.classList.remove("active"); });
+      if (btn) btn.classList.add("active");
+    }
+
+    // ========= 3. Auth Actions (Register / Login / Forgot OTP) =========
+    async function doRegister() {
+      if (!db) return pop("इंटरनेट त्रुटि", "Firebase से कनेक्ट नहीं हो पा रहा।", "⚠️");
+      var rName = document.getElementById("regRestName").value.trim();
+      var oName = document.getElementById("regOwnerName").value.trim();
+      var phone = document.getElementById("regPhone").value.replace(/\D/g,"").slice(-10);
+      var pass = document.getElementById("regPass").value.trim();
+      var addr = document.getElementById("regAddr").value.trim();
+      if (!rName || phone.length < 10 || pass.length < 4 || !addr) {
+        return pop("अधूरी जानकारी", "कृपया रेस्टोरेंट का नाम, 10 अंकों का मोबाइल, पासवर्ड (4+ अक्षर) और पता भरें।", "⚠️");
+      }
+      var restObj = { id:phone, name:rName, ownerName:oName||rName, phone:phone, password:pass, addr:addr, isOpen:true, verified:true, blocked:false, createdAt:Date.now() };
+      await db.ref("restaurants/" + phone).set(restObj);
+      partner = restObj;
+      localStorage.setItem("kz_partner", JSON.stringify(partner));
+      initApp();
+      pop("स्वागत है!", "आपका रेस्टोरेंट Katra Zayka Partner में रजिस्टर हो गया है।", "🎉");
+    }
+
+    async function doLogin() {
+      if (!db) return pop("इंटरनेट त्रुटि", "Firebase से कनेक्ट नहीं हो पा रहा।", "⚠️");
+      var phone = document.getElementById("loginPhone").value.replace(/\D/g,"").slice(-10);
+      var pass = document.getElementById("loginPass").value.trim();
+      if (phone.length < 10) return pop("गलत नंबर", "10 अंकों का मोबाइल नंबर डालें।", "⚠️");
+      var snap = await db.ref("restaurants/" + phone).get();
+      var r = snap.val();
+      if (!r) return pop("नहीं मिला", "यह नंबर रजिस्टर्ड नहीं है। कृपया 'नया रेस्टोरेंट' बनाएं।", "❌");
+      if (r.blocked) return pop("अकाउंट ब्लॉक", "आपका अकाउंट Admin द्वारा ब्लॉक है।", "⛔");
+      if (r.password && r.password !== pass) return pop("गलत पासवर्ड", "कृपया सही पासवर्ड दर्ज करें।", "❌");
+      partner = Object.assign({}, r, { id:phone });
+      localStorage.setItem("kz_partner", JSON.stringify(partner));
+      initApp();
+      pop("लॉगिन सफल!", "नमस्ते " + partner.name + "!", "👋");
+    }
+
+    async function requestForgotOtp() {
+      if (!db) return pop("इंटरनेट त्रुटि", "Firebase से कनेक्ट नहीं हो पा रहा।", "⚠️");
+      var phone = document.getElementById("fgPhone").value.replace(/\D/g,"").slice(-10);
+      if (phone.length < 10) return pop("गलत नंबर", "रजिस्टर्ड 10 अंकों का मोबाइल नंबर डालें।", "⚠️");
+      await db.ref("otp_requests/" + phone).set({ phone:phone, role:"Partner Forgot", status:"pending", ts:Date.now() });
+      pop("OTP रिक्वेस्ट भेजी गई", "Admin आपके WhatsApp पर 4-अंकों का OTP भेजेंगे।", "📲");
+    }
+
+    async function resetPasswordWithOtp() {
+      if (!db) return pop("इंटरनेट त्रुटि", "Firebase से कनेक्ट नहीं हो पा रहा।", "⚠️");
+      var phone = document.getElementById("fgPhone").value.replace(/\D/g,"").slice(-10);
+      var otp = document.getElementById("fgOtp").value.trim();
+      var np = document.getElementById("fgNewPass").value.trim();
+      var rec = (await db.ref("otp_requests/" + phone).get()).val();
+      if (!rec || String(rec.otp) !== String(otp)) return pop("गलत OTP", "कृपया सही OTP दर्ज करें।", "❌");
+      await db.ref("restaurants/" + phone).update({ password:np });
+      pop("पासवर्ड रीसेट हो गया!", "अब नए पासवर्ड से लॉगिन करें।", "✅");
+      document.querySelectorAll(".auth-tab")[0].click();
+    }
+
+    function doLogout() { localStorage.removeItem("kz_partner"); location.reload(); }
+
+    // ========= 4. Urgent High-Importance Notification Channel + Actions =========
+    async function setupUrgentNotifications() {
+      var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+      if (!LN) return;
+      try {
+        await LN.createChannel({
+          id: "katra_orders_urgent",
+          name: "Katra Zayka Urgent Orders",
+          description: "नए ऑर्डर के लिए हाई-प्रायोरिटी फ़्लैश अलर्ट",
+          importance: 5, visibility: 1, vibration: true, lights: true
+        });
+        await LN.registerActionTypes({
+          types: [{
+            id: "ORDER_ACTIONS",
+            actions: [
+              { id: "accept", title: "✅ Accept" },
+              { id: "reject", title: "❌ Reject", destructive: true }
+            ]
+          }]
+        });
+        LN.addListener("localNotificationActionPerformed", function(ev) {
+          var oid = ev.notification && ev.notification.extra && ev.notification.extra.orderId;
+          if (!oid) return;
+          if (ev.actionId === "accept") updateOrderStatus(oid, "preparing");
+          else if (ev.actionId === "reject") updateOrderStatus(oid, "rejected");
+          stopKzAlarm();
+        });
+      } catch (e) {}
+    }
+
+    function playAlarmTone() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(860, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(1180, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.65, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.55);
+        if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+      } catch (e) {}
+    }
+
+    async function triggerNewOrderAlert(o) {
+      activeAlarmOrderId = o.orderId || o._key;
+      document.getElementById("alarmOrderText").textContent =
+        "ऑर्डर #" + (o.orderId || o._key) + "\n" + (o.customerName||"") + " • ₹" + (o.total||0) + " (" + (o.payMode||"COD") + ")\n" + (o.itemsText||"");
+      document.getElementById("alarmPopup").classList.remove("hidden");
+
+      playAlarmTone();
+      if (alarmTimer) clearInterval(alarmTimer);
+      alarmTimer = setInterval(playAlarmTone, 1400);
+
+      try {
+        var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+        if (LN) {
+          await LN.schedule({
+            notifications: [{
+              id: Math.floor(Date.now() % 100000),
+              title: "🔔 नया ऑर्डर #" + (o.orderId || o._key),
+              body: (o.customerName||"") + " • ₹" + (o.total||0),
+              channelId: "katra_orders_urgent",
+              actionTypeId: "ORDER_ACTIONS",
+              ongoing: true, autoCancel: false,
+              extra: { orderId: activeAlarmOrderId },
+              smallIcon: "ic_launcher",
+              schedule: { at: new Date(Date.now() + 200) }
+            }]
+          });
+        } else if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("🔔 नया ऑर्डर #" + (o.orderId || o._key), { body: (o.customerName||"") + " • ₹" + (o.total||0) });
+        }
+      } catch (e) {}
+    }
+
+    function stopKzAlarm() {
+      if (alarmTimer) { clearInterval(alarmTimer); alarmTimer = null; }
+      if (navigator.vibrate) navigator.vibrate(0);
+      document.getElementById("alarmPopup").classList.add("hidden");
+    }
+
+    function respondAlarm(action) {
+      if (activeAlarmOrderId) {
+        updateOrderStatus(activeAlarmOrderId, action === "accept" ? "preparing" : "rejected");
+      }
+      activeAlarmOrderId = null;
+      stopKzAlarm();
+    }
+
+    // ========= 5. Permission Setup =========
+    function openPermissionScreen() { document.getElementById("permissionOverlay").classList.remove("hidden"); }
+    function closePermissionScreen() { localStorage.setItem("kz_partner_perm", "1"); document.getElementById("permissionOverlay").classList.add("hidden"); }
+    async function grantAllPermissions() {
+      try {
+        var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+        if (LN) {
+          var r = await LN.requestPermissions();
+          document.getElementById("pNotifStatus").textContent = r.display === "granted" ? "Allowed ✅" : "Denied";
+        } else if ("Notification" in window) {
+          var p = await Notification.requestPermission();
+          document.getElementById("pNotifStatus").textContent = p === "granted" ? "Allowed ✅" : "Denied";
+        }
+      } catch (e) {}
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          function() { document.getElementById("pLocStatus").textContent = "Allowed ✅"; },
+          function() { document.getElementById("pLocStatus").textContent = "Enable GPS"; }
+        );
+      }
+      setTimeout(closePermissionScreen, 650);
+    }
+
+    // ========= 6. App Init & Data Listeners =========
+    function initApp() {
+      if (!partner || !db) return;
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("hdrRestName").textContent = "🍽️ " + (partner.name || "Partner");
+      document.getElementById("profRestName").textContent = partner.name || "";
+      document.getElementById("profDetails").textContent = "मालिक: " + (partner.ownerName||"-") + " | 📞 " + (partner.phone||"") + " | 📍 " + (partner.addr||"");
+
+      setupUrgentNotifications();
+      if (!localStorage.getItem("kz_partner_perm")) setTimeout(openPermissionScreen, 600);
+
+      db.ref("restaurants/" + partner.id).on("value", function(snap) {
+        var val = snap.val();
+        if (!val) return;
+        partner = Object.assign({}, partner, val);
+        localStorage.setItem("kz_partner", JSON.stringify(partner));
+        document.getElementById("shopToggleBtn").textContent = partner.isOpen ? "🟢 OPEN" : "🔴 CLOSED";
+        myMenu = val.menu || {};
+        renderMenu();
+      });
+
+      db.ref("orders").on("value", function(snap) {
+        var val = snap.val() || {};
+        allOrders = Object.entries(val)
+          .map(function(e) { return Object.assign({}, e[1], { _key: e[0] }); })
+          .filter(function(o) { return o.restaurantId === partner.id; })
+          .sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+
+        allOrders.forEach(function(o) {
+          var oid = o.orderId || o._key;
+          if (o.status === "placed" && !notifiedOrderIds.has(oid)) {
+            notifiedOrderIds.add(oid);
+            localStorage.setItem("kz_partner_seen", JSON.stringify(Array.from(notifiedOrderIds)));
+            triggerNewOrderAlert(o);
+          }var riderAccepted = (
+            o.riderStatus === "accepted" ||
+            o.riderStatus === "picked_up" ||
+            o.riderStatus === "out_for_delivery" ||
+            o.status === "out_for_delivery" ||
+            o.status === "picked_up"
+          );
+          if (riderAccepted && o.status !== "delivered" && !autoTrackedOrders.has(oid)) {
+            autoTrackedOrders.add(oid);
+            var dLat = o.lat || 28.0279, dLng = o.lng || 79.6606;
+            openLiveMap(o._key, oid, dLat, dLng);
+            pop("🛵 राइडर ने डिलीवरी एक्सेप्ट की!", "ऑर्डर #" + oid + " की लाइव लोकेशन ट्रैकिंग शुरू हो गई है।", "🗺️");
+          }
+        });
+        renderOrders();
+      });
+    }
+
+    async function toggleShopStatus() {
+      var next = !partner.isOpen;
+      await db.ref("restaurants/" + partner.id + "/isOpen").set(next);
+      pop(next ? "Restaurant OPEN हो गया!" : "Restaurant CLOSED हो गया!", next ? "अब कस्टमर ऑर्डर दे सकते हैं।" : "अभी नए ऑर्डर नहीं आएंगे।", next ? "🟢" : "🔴");
+    }
+
+    async function updateOrderStatus(key, newStatus) {
+      await db.ref("orders/" + key).update({ status: newStatus });
+      stopKzAlarm();
+    }
+
+    function renderOrders() {
+      var today = todayKey();
+      var todayOrders = allOrders.filter(function(o) { return (o.dateKey || new Date(o.createdAt).toISOString().slice(0,10)) === today; });
+      var q = (document.getElementById("searchHist").value || "").toLowerCase();
+      var pastOrders = allOrders.filter(function(o) {
+        return (o.orderId||o._key).toLowerCase().includes(q) || (o.customerName||"").toLowerCase().includes(q);
+      });
+
+      var todaySales = todayOrders.filter(function(o){ return o.status !== "rejected" && o.status !== "cancelled"; })
+        .reduce(function(s,o){ return s + (Number(o.foodTotal || o.total) || 0); }, 0);
+      var pendingCount = todayOrders.filter(function(o){ return o.status === "placed" || o.status === "preparing"; }).length;
+
+      document.getElementById("statTodayCount").textContent = todayOrders.length;
+      document.getElementById("statTodaySales").textContent = "₹" + todaySales;
+      document.getElementById("statPendingCount").textContent = pendingCount;
+
+      document.getElementById("todayOrdersList").innerHTML = todayOrders.length
+        ? todayOrders.map(renderOrderCard).join("")
+        : '<div class="card"><p style="color:var(--muted); font-size:13px; margin:0;">आज अभी कोई ऑर्डर नहीं आया है।</p></div>';
+
+      document.getElementById("historyOrdersList").innerHTML = pastOrders.length
+        ? pastOrders.map(renderOrderCard).join("")
+        : '<div class="card"><p style="color:var(--muted); font-size:13px; margin:0;">कोई ऑर्डर हिस्ट्री नहीं मिली।</p></div>';
+    }
+
+    function renderOrderCard(o) {
+      var key = o._key, displayId = o.orderId || key;
+      var isNew = o.status === "placed";
+      var isPrep = o.status === "preparing";
+      var dLat = o.lat || 28.0279, dLng = o.lng || 79.6606;
+      var tagCls = isNew ? "tag-new" : (isPrep ? "tag-prep" : (o.status==="ready" ? "tag-ready" : (o.status==="delivered" ? "tag-open" : "tag-closed")));
+
+      return '<div class="card order-card ' + (isNew?'new-alert':'') + '">' +
+        '<div class="between"><strong>#' + displayId + ' • ₹' + (o.foodTotal || o.total) + '</strong><span class="tag ' + tagCls + '">' + (o.status||"").toUpperCase() + '</span></div>' +
+        '<p style="font-size:12px; margin:6px 0 2px;"><strong>' + (o.customerName||"") + '</strong> • <a href="tel:' + (o.customerPhone||"") + '" style="color:var(--emerald); text-decoration:none;">📞 ' + (o.customerPhone||"") + '</a></p>' +
+        '<p style="font-size:11px; color:var(--muted); margin:0 0 6px;">📍 ' + (o.address||"-") + '</p>' +
+        '<div style="background:#faf5ee; border-radius:8px; padding:8px; font-size:12px; margin-bottom:8px;">' + (o.itemsText||"") + (o.note ? '<br><small style="color:var(--saffron);">नोट: ' + o.note + '</small>' : '') + '</div>' +
+        '<div class="row" style="gap:6px;">' +
+          (isNew ? '<button class="btn btn-emerald" style="flex:1;" onclick="updateOrderStatus(\''+key+'\',\'preparing\')">✅ Accept</button><button class="btn btn-red" style="flex:1;" onclick="updateOrderStatus(\''+key+'\',\'rejected\')">❌ Reject</button>' : '') +
+          (isPrep ? '<button class="btn btn-saffron" style="flex:1;" onclick="updateOrderStatus(\''+key+'\',\'ready\')">📦 Ready for Pickup</button>' : '') +
+          '<button class="btn btn-outline" onclick="openLiveMap(\''+key+'\',\''+displayId+'\','+dLat+','+dLng+')">🗺️ राइडर ट्रैक</button>' +
+        '</div></div>';
+    }
+
+    // ========= 7. Menu Management =========
+    function compressImg(file) {
+      return new Promise(function(res) {
+        if (!file) return res("");
+        var r = new FileReader();
+        r.onload = function(e) {
+          var img = new Image();
+          img.onload = function() {
+            var c = document.createElement("canvas"), s = Math.min(1, 420 / img.width);
+            c.width = img.width * s; c.height = img.height * s;
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            res(c.toDataURL("image/jpeg", 0.6));
+          }; img.src = e.target.result;
+        }; r.readAsDataURL(file);
+      });
+    }
+    async function handleDishImg(inp) { if (inp.files[0]) { dishImgData = await compressImg(inp.files[0]); pop("फ़ोटो तैयार", "डिश की फ़ोटो सेव हो गई।", "📸"); } }
+
+    async function addMenuDish() {
+      var name = document.getElementById("dName").value.trim();
+      var type = document.getElementById("dType").value;
+      var cat = document.getElementById("dCat").value;
+      var half = Number(document.getElementById("dHalf").value) || 0;
+      var full = Number(document.getElementById("dFull").value) || 0;
+      if (!name || (!half && !full)) return pop("अधूरी जानकारी", "डिश का नाम और कम से कम Half या Full रेट डालें।", "⚠️");
+      await db.ref("restaurants/" + partner.id + "/menu").push({
+        name:name, type:type, cat:cat, half:half, full:full, img:dishImgData, inStock:true, createdAt:Date.now()
+      });
+      document.getElementById("dName").value = ""; document.getElementById("dHalf").value = ""; document.getElementById("dFull").value = ""; dishImgData = "";
+      pop("डिश जुड़ गई!", name + " को मेन्यू में जोड़ दिया गया है।", "🍲");
+    }
+
+    function renderMenu() {
+      var entries = Object.entries(myMenu);
+      document.getElementById("menuList").innerHTML = entries.length ? entries.map(function(e) {
+        var did = e[0], d = e[1];
+        return '<div class="dish-item">' +
+          '<div class="row" style="flex-wrap:nowrap;">' +
+            (d.img ? '<img src="'+d.img+'" class="dish-img"/>' : '<div class="dish-img" style="display:flex;align-items:center;justify-content:center;font-size:20px;">🍲</div>') +
+            '<div style="font-size:12px;"><strong>' + d.name + '</strong> <span class="tag '+(d.type==='veg'?'tag-veg':'tag-nonveg')+'">'+(d.type==='veg'?'VEG':'NON')+'</span><br>' +
+            (d.half?'Half ₹'+d.half+' ':'') + (d.full?'• Full ₹'+d.full:'') + '</div></div>' +
+          '<div class="row">' +
+            '<button class="btn '+(d.inStock?'btn-emerald':'btn-amber')+'" onclick="toggleStock(\''+did+'\','+(!d.inStock)+')">'+(d.inStock?'In Stock':'Out')+'</button>' +
+            '<button class="btn btn-red" onclick="deleteDish(\''+did+'\')">🗑️</button>' +
+          '</div></div>';
+      }).join("") : '<p style="color:var(--muted); font-size:12px; margin:0;">अभी कोई डिश नहीं जोड़ी गई है।</p>';
+    }
+    function toggleStock(did, st) { db.ref("restaurants/" + partner.id + "/menu/" + did + "/inStock").set(st); }
+    function deleteDish(did) { if (confirm("यह डिश हटाएँ?")) db.ref("restaurants/" + partner.id + "/menu/" + did).remove(); }
+
+    // ========= 8. Navigation & Live Map =========
+    function switchTab(t, btn) {
+      ["tabToday","tabHistory","tabMenu","tabProfile"].forEach(function(id){ document.getElementById(id).classList.add("hidden"); });
+      document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.remove("hidden");
+      document.querySelectorAll("nav.bottom-nav button").forEach(function(b){ b.classList.remove("active"); });
+      if (btn) btn.classList.add("active");
+    }
+
+    var routeLine = null;
+var autoTrackedOrders = new Set();
+
+function openLiveMap(key, displayId, destLat, destLng) {
+  document.getElementById("mapModal").classList.remove("hidden");
+  document.getElementById("mapOrderInfo").textContent =
+    "ऑर्डर #" + displayId + " — राइडर की लाइव लोकेशन (डिलीवरी तक चालू)";
+
+  setTimeout(function() {
+    if (!mapInstance) {
+      mapInstance = L.map("riderTrackMap").setView([destLat, destLng], 15);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap"
+      }).addTo(mapInstance);
+    } else {
+      mapInstance.setView([destLat, destLng], 15);
+      mapInstance.invalidateSize();
+    }
+
+    if (destMarker) mapInstance.removeLayer(destMarker);
+    destMarker = L.marker([destLat, destLng])
+      .addTo(mapInstance)
+      .bindPopup("📍 कस्टमर का पता (Destination)")
+      .openPopup();
+
+    if (activeTrackRef) activeTrackRef.off();
+    activeTrackRef = db.ref("orders/" + key);
+
+    activeTrackRef.on("value", function(snap) {
+      var o = snap.val();
+      if (!o) return;
+
+      // जैसे ही ऑर्डर डिलीवर हो जाए, ट्रैकिंग बंद कर दें
+      if (o.status === "delivered" || o.riderStatus === "delivered") {
+        document.getElementById("mapOrderInfo").textContent =
+          "✅ ऑर्डर #" + displayId + " डिलीवर हो गया है — लाइव ट्रैकिंग समाप्त।";
+        if (activeTrackRef) { activeTrackRef.off(); activeTrackRef = null; }
+        return;
+      }
+
+      var loc = o.riderLocation;
+      if (loc && loc.lat && loc.lng) {
+        if (riderMarker) {
+          riderMarker.setLatLng([loc.lat, loc.lng]);
+        } else {
+          riderMarker = L.marker([loc.lat, loc.lng])
+            .addTo(mapInstance)
+            .bindPopup("🛵 राइडर (" + (o.riderName || "Rider") + ") यहाँ हैं")
+            .openPopup();
+        }
+
+        // राइडर से कस्टमर तक की लाइव नेविगेशन लाइन
+        if (routeLine) mapInstance.removeLayer(routeLine);
+        routeLine = L.polyline([[loc.lat, loc.lng], [destLat, destLng]], {
+          color: "#e85d04",
+          weight: 4,
+          dashArray: "8, 8"
+        }).addTo(mapInstance);
+
+        mapInstance.fitBounds(
+          L.latLngBounds([[destLat, destLng], [loc.lat, loc.lng]]),
+          { padding: [45, 45] }
+        );
+      } else {
+        document.getElementById("mapOrderInfo").textContent =
+          "ऑर्डर #" + displayId + " — राइडर ने डिलीवरी एक्सेप्ट कर ली है, GPS लोकेशन का इंतज़ार है...";
+      }
+    });
+  }, 220);
+}
+
+function closeLiveMap() {
+  document.getElementById("mapModal").classList.add("hidden");
+  if (activeTrackRef) { activeTrackRef.off(); activeTrackRef = null; }
+}
+    // ========= 9. PDF & Excel Export with Brand Logo & Header =========
+    function getBrandLogoDataUrl() {
+      var c = document.createElement("canvas"); c.width = 180; c.height = 180;
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 180, 180);
+      ctx.beginPath(); ctx.arc(90, 90, 78, 0, Math.PI * 2); ctx.fillStyle = "#0f5132"; ctx.fill();
+      ctx.lineWidth = 6; ctx.strokeStyle = "#e85d04"; ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 56px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("KZ", 90, 82);
+      ctx.font = "bold 18px system-ui, sans-serif"; ctx.fillStyle = "#ffd7a8"; ctx.fillText("KATRA ZAYKA", 90, 128);
+      return c.toDataURL("image/png");
+    }
+
+    function exportPartnerPDF() {
+      var doc = new window.jspdf.jsPDF();
+      doc.addImage(getBrandLogoDataUrl(), "PNG", 14, 10, 22, 22);
+      doc.setFontSize(18); doc.setTextColor(15, 81, 50); doc.text("KATRA ZAYKA", 42, 19);
+      doc.setFontSize(10); doc.setTextColor(80, 80, 80);
+      doc.text("by Barkati Tech • Partner Report (" + (partner?partner.name:"") + ")", 42, 25);
+      doc.text("Generated: " + new Date().toLocaleString(), 42, 31);
+      doc.setDrawColor(15, 81, 50); doc.line(14, 36, 196, 36);
+      var rows = allOrders.map(function(o) {
+        return [o.orderId||o._key, o.dateKey||"", o.customerName||"", o.customerPhone||"", "Rs. "+(o.foodTotal||o.total||0), o.payMode||"", o.status||""];
+      });
+      doc.autoTable({ startY:42, head:[["Order ID","Date","Customer","Phone","Amount","Payment","Status"]], body:rows, styles:{fontSize:8}, headStyles:{fillColor:[15,81,50]} });
+      doc.save("Katra_Zayka_Partner_Report_" + todayKey() + ".pdf");
+    }
+
+    function exportPartnerExcel() {
+      var headerRows = [
+        ["KATRA ZAYKA — BY BARKATI TECH"],
+        ["Restaurant Partner Report: " + (partner?partner.name:"")],
+        ["Generated On: " + new Date().toLocaleString()], [],
+        ["Order ID", "Date", "Customer", "Mobile", "Items", "Amount (INR)", "Payment", "Status"]
+      ];
+      var dataRows = allOrders.map(function(o) {
+        return [o.orderId||o._key, o.dateKey||"", o.customerName||"", o.customerPhone||"", o.itemsText||"", Number(o.foodTotal||o.total)||0, o.payMode||"", o.status||""];
+      });
+      var ws = XLSX.utils.aoa_to_sheet(headerRows.concat(dataRows));
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Partner Orders");
+      XLSX.writeFile(wb, "Katra_Zayka_Partner_Report_" + todayKey() + ".xlsx");
+    }
+
+    // ========= 10. English In-App Update Pop-up =========
+    var KZ_APP_KEY = "partner";
+    var KZ_CURRENT_VERSION = 1;
     function checkKzAppUpdate() {
-      if (typeof firebase === "undefined" || !firebase.database) return;
-      firebase.database().ref(`app_updates/${KZ_APP_KEY}`).on("value", snap => {
-        const data = snap.val();
+      if (!db) return;
+      db.ref("app_updates/" + KZ_APP_KEY).on("value", function(snap) {
+        var data = snap.val();
         if (!data) return;
-        const latestVer = Number(data.versionCode || 0);
-        const apkUrl = data.apkUrl || "";
+        var latestVer = Number(data.versionCode || 0);
+        var apkUrl = data.apkUrl || "";
         if (latestVer > KZ_CURRENT_VERSION && apkUrl) {
           document.getElementById("kzCurrVer").innerText = KZ_CURRENT_VERSION;
           document.getElementById("kzNewVer").innerText = latestVer;
@@ -655,9 +816,9 @@
         }
       });
     }
+    setTimeout(checkKzAppUpdate, 1500);
 
-    window.addEventListener("load", () => setTimeout(checkKzAppUpdate, 1500));
-  })();
+    if (partner) initApp();
   </script>
 </body>
 </html>

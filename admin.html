@@ -3,390 +3,742 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Katra Zayka — Master Admin Panel | Barkati Tech</title>
+  <title>Katra Zayka Admin — Master Panel | Barkati Tech</title>
+  <!-- Leaflet In-Built Live Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Firebase Compat SDK (No Module Error in Android WebView / APK) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <!-- PDF & Excel Export Libraries -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style>
-    :root { --navy:#0b1f3a; --navy-light:#132d52; --gold:#d4af37; --bg:#f4f6fa; --card:#fff; --text:#1c2431; --muted:#5d6b82; --border:#dfe6f0; --green:#16a34a; --red:#dc2626; --amber:#d97706; --blue:#2563eb; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:30px; }
-    header { background:linear-gradient(125deg,var(--navy),#061326); color:#fff; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; border-bottom:3px solid var(--gold); position:sticky; top:0; z-index:30; gap:8px; }
-    .container { max-width:1020px; margin:0 auto; padding:12px; }
-    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; margin-bottom:12px; }
-    .stat { background:var(--navy); color:#fff; padding:10px; border-radius:11px; border-bottom:3px solid var(--gold); text-align:center; }
-    .stat b { font-size:18px; color:var(--gold); display:block; } .stat span { font-size:11px; }
-    .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; }
-    .tab-btn { border:1px solid var(--navy); background:#fff; color:var(--navy); padding:8px 11px; border-radius:8px; font-weight:600; font-size:12px; white-space:nowrap; cursor:pointer; }
-    .tab-btn.active { background:var(--navy); color:var(--gold); }
-    .card { background:var(--card); border-radius:13px; padding:14px; margin-bottom:12px; box-shadow:0 2px 10px rgba(11,31,58,.08); border-top:3px solid var(--navy); }
-    input,select { width:100%; padding:9px 11px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; margin-bottom:8px; }
+    :root {
+      --saffron:#e85d04; --saffron-soft:#fff0e5; --emerald:#0f5132; --emerald-light:#198754;
+      --emerald-soft:#e9f5ef; --cream:#fff8f0; --card:#fff; --text:#1c2420;
+      --muted:#606d66; --border:#eadfd2; --red:#dc2626; --amber:#d97706; --blue:#2563eb;
+    }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; background:var(--cream); color:var(--text); padding-bottom:84px; }
+    header { background:linear-gradient(125deg,var(--emerald),#0b3b24); color:#fff; padding:12px 14px; position:sticky; top:0; z-index:30; border-bottom:3px solid var(--saffron); box-shadow:0 3px 12px rgba(15,81,50,.22); }
+    .hdr-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .brand h1 { margin:0; font-size:17px; line-height:1.1; }
+    .brand small { font-size:11px; color:#ffe0c2; display:block; }
+    .lang-btn { background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.45); padding:5px 10px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer; }
+    .container { max-width:960px; margin:0 auto; padding:12px; }
+    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
+    @media(max-width:600px){ .stats-grid { grid-template-columns:repeat(2,1fr); } }
+    .stat-box { background:#fff; border:1px solid var(--border); border-radius:12px; padding:10px 6px; text-align:center; box-shadow:0 1px 4px rgba(15,81,50,.05); }
+    .stat-box strong { display:block; font-size:1.15rem; color:var(--emerald); }
+    .stat-box span { font-size:11px; color:var(--muted); font-weight:600; }
+    .card { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 2px 10px rgba(15,81,50,.07); border:1px solid var(--border); }
+    .order-card { border-left:4px solid var(--emerald); }
+    .order-card.pay-wait { border-left-color:var(--amber); background:#fffbeb; }
+    .tag { padding:3px 8px; border-radius:999px; font-size:10px; font-weight:700; color:#fff; display:inline-block; }
+    .tag-open { background:var(--emerald-light); } .tag-closed { background:var(--red); }
+    .tag-amber { background:var(--amber); } .tag-blue { background:var(--blue); } .tag-saffron { background:var(--saffron); }
+    input,select,textarea { width:100%; padding:10px 12px; border:1px solid #d5c9ba; border-radius:10px; font-size:13px; margin-bottom:8px; background:#fff; color:var(--text); }
+    button.btn,a.btn { padding:8px 12px; border:none; border-radius:9px; font-weight:600; cursor:pointer; font-size:12px; display:inline-flex; align-items:center; justify-content:center; gap:5px; text-decoration:none; }
+    .btn-saffron { background:var(--saffron); color:#fff; } .btn-emerald { background:var(--emerald); color:#fff; }
+    .btn-red { background:var(--red); color:#fff; } .btn-amber { background:var(--amber); color:#fff; }
+    .btn-blue { background:var(--blue); color:#fff; }
+    .btn-outline { background:#fff; color:var(--emerald); border:1px solid var(--emerald); }
+    .btn-soft { background:var(--saffron-soft); color:#a84100; border:1px solid #ffd2b3; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .between { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    button.btn,a.btn { padding:8px 12px; border:none; border-radius:8px; font-weight:600; cursor:pointer; font-size:12px; display:inline-flex; align-items:center; justify-content:center; gap:5px; text-decoration:none; }
-    .btn-gold { background:var(--gold); color:var(--navy); } .btn-navy { background:var(--navy); color:#fff; }
-    .btn-green { background:var(--green); color:#fff; } .btn-red { background:var(--red); color:#fff; }
-    .btn-amber { background:var(--amber); color:#fff; } .btn-blue { background:var(--blue); color:#fff; }
-    .lang-btn { background:rgba(255,255,255,.15); color:#fff; border:1px solid var(--gold); padding:4px 8px; border-radius:999px; font-size:11px; font-weight:700; cursor:pointer; }
-    .row { display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
-    .item { border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:#fafcff; }
-    .doc-thumb { width:68px; height:68px; object-fit:cover; border-radius:8px; border:1px solid #cbd5e1; cursor:pointer; }
+    .list-item { border-top:1px dashed var(--border); padding:10px 0; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .list-item:first-child { border-top:none; }
+    .export-bar { display:flex; gap:8px; margin-bottom:12px; }
+    nav.bottom-nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:2px solid var(--saffron); display:flex; justify-content:space-around; padding:7px 4px 10px; z-index:30; }
+    nav.bottom-nav button { background:none; border:none; font-size:10px; font-weight:600; color:var(--muted); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; }
+    nav.bottom-nav button.active { color:var(--saffron); }
+    #authScreen { position:fixed; inset:0; background:linear-gradient(155deg,var(--emerald),#052013); display:flex; align-items:center; justify-content:center; z-index:60; padding:14px; }
+    .auth-box { background:#fff; width:100%; max-width:380px; padding:20px; border-radius:18px; border-top:5px solid var(--saffron); }
+    .popup-overlay { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:120; display:flex; align-items:center; justify-content:center; padding:16px; }
+    .popup-card { background:#fff; width:100%; max-width:360px; border-radius:16px; padding:20px; text-align:center; border-top:5px solid var(--saffron); }
+    .map-modal-card { background:#fff; width:100%; max-width:540px; border-radius:16px; padding:14px; max-height:92vh; overflow-y:auto; }
+    #adminTrackMap { width:100%; height:350px; border-radius:12px; border:1px solid var(--border); margin:10px 0; }
+    .proof-img { width:100%; max-height:220px; object-fit:contain; border:1px solid var(--border); border-radius:10px; margin-top:6px; background:#f8f4ef; }
     .hidden { display:none !important; }
-    #loginScreen { position:fixed; inset:0; background:linear-gradient(160deg,var(--navy),#040d1a); display:flex; align-items:center; justify-content:center; z-index:60; padding:16px; }
-    .login-box { background:#fff; width:100%; max-width:360px; padding:24px; border-radius:16px; border-top:5px solid var(--gold); text-align:center; }
-    .popup-overlay,#imgModal { position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:120; display:flex; align-items:center; justify-content:center; padding:16px; flex-direction:column; }
-    .popup-card { background:#fff; width:100%; max-width:340px; border-radius:16px; padding:20px; text-align:center; border-top:5px solid var(--navy); }
-    #imgModal img { max-width:95%; max-height:78vh; border-radius:10px; border:2px solid var(--gold); }
+    footer { text-align:center; font-size:11px; color:var(--muted); padding:10px 0 18px; }
   </style>
 </head>
 <body>
+  <!-- ACTION POPUP -->
   <div id="actionPopup" class="popup-overlay hidden" onclick="this.classList.add('hidden')">
     <div class="popup-card" onclick="event.stopPropagation()">
-      <div id="popIcon" style="font-size:38px;">✅</div>
-      <h3 id="popTitle" style="margin:6px 0;color:var(--navy);">सफल!</h3>
-      <p id="popMsg" style="font-size:13px;color:var(--muted);margin:0 0 12px;white-space:pre-line;"></p>
-      <button class="btn btn-navy" style="width:100%;" onclick="document.getElementById('actionPopup').classList.add('hidden')">ठीक है</button>
+      <div id="popIcon" style="font-size:38px; margin-bottom:6px;">✅</div>
+      <h3 id="popTitle" style="margin:0 0 6px; color:var(--emerald);">सफल!</h3>
+      <p id="popMsg" style="font-size:13px; color:var(--muted); margin:0 0 14px; white-space:pre-line;"></p>
+      <button class="btn btn-saffron" style="width:100%; padding:10px;" onclick="document.getElementById('actionPopup').classList.add('hidden')">ठीक है</button>
     </div>
   </div>
-  <div id="imgModal" class="hidden" onclick="this.classList.add('hidden')"><img id="imgModalSrc"/><button class="btn btn-gold" style="margin-top:10px;">बंद करें</button></div>
 
-  <div id="loginScreen">
-    <div class="login-box">
-      <h2 style="color:var(--navy);margin:0 0 6px;">Katra Zayka Admin</h2>
-      <p style="color:var(--muted);font-size:12px;margin:0 0 14px;">Master Control • Barkati Tech</p>
-      <input type="password" id="adminPinInput" placeholder="Admin PIN (डिफ़ॉल्ट: 1234)" inputmode="numeric" />
-      <button class="btn btn-navy" style="width:100%;padding:11px;" onclick="loginAdmin()">🔐 लॉगिन करें</button>
+  <!-- LIVE RIDER TRACKING MAP MODAL -->
+  <div id="mapModal" class="popup-overlay hidden">
+    <div class="map-modal-card">
+      <div class="between">
+        <h3 style="margin:0; color:var(--emerald);" id="mapTitle">🗺️ लाइव राइडर ट्रैकिंग</h3>
+        <button class="btn btn-outline" onclick="closeAdminMap()">✖ बंद करें</button>
+      </div>
+      <p id="mapOrderInfo" style="font-size:12px; color:var(--muted); margin:4px 0 0;"></p>
+      <div id="adminTrackMap"></div>
+      <p style="font-size:11px; color:var(--muted); margin:0;">🛵 राइडर लाइव लोकेशन | 📍 कस्टमर पता (Destination)</p>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN SCREEN -->
+  <div id="authScreen">
+    <div class="auth-box">
+      <div style="text-align:center; margin-bottom:14px;">
+        <h2 style="margin:0; color:var(--emerald);">👑 Katra Zayka Admin</h2>
+        <p style="margin:4px 0 0; color:var(--muted); font-size:12px;">Barkati Tech • मास्टर कंट्रोल पैनल</p>
+      </div>
+      <input type="text" id="admUser" placeholder="Admin ID (डिफ़ॉल्ट: admin)" value="admin" />
+      <input type="password" id="admPass" placeholder="पासवर्ड दर्ज करें" />
+      <button class="btn btn-saffron" style="width:100%; padding:11px;" onclick="doAdminLogin()">🔐 Admin लॉगिन करें</button>
+      <small style="display:block; text-align:center; margin-top:8px; color:var(--muted);">डिफ़ॉल्ट पासवर्ड: <strong>1234</strong> (अंदर से बदल सकते हैं)</small>
     </div>
   </div>
 
   <header>
-    <div><h1 style="margin:0;font-size:17px;color:var(--gold);">Katra Zayka Admin</h1><small id="connStatus">🔴 Connecting...</small></div>
-    <div class="row"><button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button><button class="btn btn-gold" onclick="logoutAdmin()">Logout</button></div>
+    <div class="hdr-top">
+      <div class="brand">
+        <h1>👑 Katra Zayka Admin</h1>
+        <small>by Barkati Tech • मास्टर कंट्रोल</small>
+      </div>
+      <div class="row">
+        <button class="lang-btn" onclick="openAllRidersMap()">🗺️ Live Riders</button>
+        <button class="lang-btn" onclick="doLogout()">🚪 लॉगआउट</button>
+      </div>
+    </div>
   </header>
 
   <div class="container">
+    <!-- Dashboard Stats -->
     <div class="stats-grid">
-      <div class="stat"><b id="stRev">₹0</b><span>कुल रेवेन्यू</span></div>
-      <div class="stat"><b id="stComm">₹0</b><span>Admin कमीशन</span></div>
-      <div class="stat"><b id="stPayWait">0</b><span>पेंडिंग पेमेंट</span></div>
-      <div class="stat"><b id="stOrders">0</b><span>कुल ऑर्डर</span></div>
-      <div class="stat"><b id="stOtp">0</b><span>पेंडिंग OTP</span></div>
-      <div class="stat"><b id="stKyc">0</b><span>पेंडिंग KYC</span></div>
+      <div class="stat-box" style="cursor:pointer;" onclick="showStatSummary('orders')"><strong id="stOrders">0</strong><span>कुल ऑर्डर</span></div>
+      <div class="stat-box" style="cursor:pointer;" onclick="showStatSummary('waitPay')"><strong id="stWaitPay" style="color:var(--amber);">0</strong><span>पेमेंट पेंडिंग</span></div>
+      <div class="stat-box" style="cursor:pointer;" onclick="showStatSummary('sales')"><strong id="stSales">₹0</strong><span>कुल बिक्री</span></div>
+      <div class="stat-box" style="cursor:pointer;" onclick="showStatSummary('comm')"><strong id="stComm" style="color:var(--saffron);">₹0</strong><span>कुल कमीशन</span></div>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="showTab('tabVerifyPay',this)">💳 पेमेंट वेरिफाई</button>
-      <button class="tab-btn" onclick="showTab('tabWallets',this)">💰 वॉलेट / सेटलमेंट</button>
-      <button class="tab-btn" onclick="showTab('tabOtp',this)">📲 WhatsApp OTP</button>
-      <button class="tab-btn" onclick="showTab('tabKyc',this)">📄 KYC व्यूअर</button>
-      <button class="tab-btn" onclick="showTab('tabOrders',this)">🧾 सभी ऑर्डर्स</button>
-      <button class="tab-btn" onclick="showTab('tabUsers',this)">👥 यूज़र्स / ब्लॉक</button>
-      <button class="tab-btn" onclick="showTab('tabSettings',this)">⚙️ रेट व Admin बैंक</button>
-      <button class="tab-btn" onclick="showTab('tabBackup',this)">💾 बैकअप</button>
+    <!-- Export Buttons -->
+    <div class="export-bar">
+      <button class="btn btn-saffron" style="flex:1;" onclick="exportAdminPDF()">📄 PDF रिपोर्ट</button>
+      <button class="btn btn-emerald" style="flex:1;" onclick="exportAdminExcel()">📊 Excel (.xlsx)</button>
     </div>
 
-    <!-- UTR VERIFICATION TAB -->
-    <div id="tabVerifyPay" class="card">
-      <h2 style="margin:0 0 8px;color:var(--navy);">💳 ऑनलाइन पेमेंट (UTR) वेरिफिकेशन</h2>
-      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">UTR वेरिफाई करके <strong>Approve</strong> दबाते ही ऑर्डर अपने-आप <strong>placed</strong> होकर रेस्टोरेंट और राइडर दोनों के पास चला जाएगा।</p>
-      <div id="verifyPayList"></div>
-    </div>
-
-    <div id="tabWallets" class="card hidden">
-      <h2 style="margin:0 0 8px;color:var(--navy);">🏪 रेस्टोरेंट पेआउट वॉलेट</h2>
-      <div id="restWalletList"></div>
-      <hr style="border:none;border-top:1px solid #eee;margin:12px 0;">
-      <h2 style="margin:0 0 8px;color:var(--navy);">🛵 राइडर वॉलेट व COD माइनस बैलेंस</h2>
-      <div id="riderWalletList"></div>
-    </div>
-
-    <div id="tabOtp" class="card hidden">
-      <h2 style="margin:0 0 8px;color:var(--navy);">📲 WhatsApp OTP जेनरेटर</h2>
-      <div class="row" style="margin-bottom:8px;"><input type="tel" id="manualPhone" placeholder="मोबाइल नंबर (10 अंक)" style="flex:1;margin:0;"/><button class="btn btn-green" onclick="generateManualOtp()">OTP भेजें</button></div>
-      <div id="otpList"></div>
-    </div>
-
-    <div id="tabKyc" class="card hidden"><h2 style="margin:0 0 8px;color:var(--navy);">📄 KYC अप्रूवल</h2><div id="kycList"></div></div>
-    <div id="tabOrders" class="card hidden"><h2 style="margin:0 0 8px;color:var(--navy);">🧾 सभी ऑर्डर्स</h2><div id="orderList"></div></div>
-    <div id="tabUsers" class="card hidden"><h2 style="margin:0 0 8px;color:var(--navy);">👥 यूज़र्स / ब्लॉक</h2><div id="userList"></div></div>
-
-    <div id="tabSettings" class="card hidden">
-      <h2 style="margin:0 0 8px;color:var(--navy);">⚙️ रेट स्लैब्स व Admin पेमेंट रिसीव डिटेल्स</h2>
-      <div class="grid2">
-        <div><label style="font-size:12px;">कमीशन %</label><input type="number" id="setComm" value="10" /></div>
-        <div><label style="font-size:12px;">मिनिमम कमीशन (₹)</label><input type="number" id="setMinComm" value="15" /></div>
-        <div><label style="font-size:12px;">बेस डिलीवरी चार्ज (₹)</label><input type="number" id="setBaseDel" value="20" /></div>
-        <div><label style="font-size:12px;">राइडर COD लिमिट (₹)</label><input type="number" id="setCodLimit" value="1500" /></div>
+    <!-- TAB 1: ORDERS & PAYMENT VERIFICATION -->
+    <div id="tabOrders">
+      <div class="card">
+        <div class="between" style="margin-bottom:8px;">
+          <h3 style="margin:0; font-size:15px; color:var(--emerald);">📦 ऑर्डर्स व पेमेंट वेरिफिकेशन</h3>
+          <select id="ordFilter" onchange="renderOrders()" style="width:150px; margin:0;">
+            <option value="all">सभी ऑर्डर</option>
+            <option value="awaiting_payment_verification">⏳ पेमेंट पेंडिंग</option>
+            <option value="active">🛵 एक्टिव ऑर्डर</option>
+            <option value="delivered">✅ डिलीवर्ड</option>
+          </select>
+        </div>
+        <input type="text" id="ordSearch" placeholder="🔍 ऑर्डर नंबर (KZ-1001), नाम या UTR से खोजें..." oninput="renderOrders()" style="margin:0;" />
+        <div class="row" style="margin-top:8px;">
+          <input type="date" id="ordDateFilter" onchange="renderOrders()" style="flex:1; margin:0;" />
+          <button class="btn btn-outline" onclick="setTodayDateFilter()">आज (Today)</button>
+          <button class="btn btn-soft" onclick="clearDateFilter()">सभी तारीख</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <input type="date" id="ordDateFilter" onchange="renderOrders()" style="flex:1; margin:0;" />
+          <button class="btn btn-outline" onclick="setTodayDateFilter()">आज (Today)</button>
+          <button class="btn btn-soft" onclick="clearDateFilter()">सभी तारीख</button>
+        </div>
       </div>
-      <h3 style="margin:8px 0 4px;font-size:14px;color:var(--navy);">Admin UPI / QR / बैंक (कस्टमर व राइडर को दिखेगा)</h3>
-      <input type="text" id="aUpi" placeholder="Admin UPI ID (जैसे admin@ybl)" />
-      <input type="text" id="aBank" placeholder="बैंक का नाम" />
-      <div class="grid2"><input type="text" id="aAc" placeholder="अकाउंट नंबर" /><input type="text" id="aIfsc" placeholder="IFSC कोड" /></div>
-      <input type="file" id="aQr" accept="image/*" />
-      <input type="password" id="setNewPin" placeholder="नया Admin PIN (वैकल्पिक)" />
-      <button class="btn btn-navy" onclick="saveSettings()">💾 सभी सेटिंग्स सेव करें</button>
+      <div id="ordersList"></div>
     </div>
 
-    <div id="tabBackup" class="card hidden">
-      <h2 style="margin:0 0 8px;color:var(--navy);">💾 डेटाबेस बैकअप व रिपोर्ट्स</h2>
-      <div class="row">
-        <button class="btn btn-navy" onclick="downloadJsonBackup()">⬇️ JSON बैकअप</button>
-        <button class="btn btn-gold" onclick="downloadOrdersCsv()">📊 CSV रिपोर्ट</button>
-        <button class="btn btn-red" onclick="exportAdminPDF()">📄 Full PDF रिपोर्ट</button>
-        <button class="btn btn-green" onclick="exportAdminExcel()">📗 Excel (.xlsx)</button>
+    <!-- TAB 2: OTP REQUESTS -->
+    <div id="tabOtps" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:15px; color:var(--emerald);">📲 Forgot Password OTP रिक्वेस्ट्स</h3>
+        <div id="otpList"></div>
       </div>
     </div>
+
+    <!-- TAB 3: RESTAURANTS, RIDERS & USERS -->
+    <div id="tabUsers" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:15px; color:var(--emerald);">🍽️ रेस्टोरेंट पार्टनर्स</h3>
+        <div id="restList"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:15px; color:var(--emerald);">🛵 डिलीवरी राइडर्स</h3>
+        <div id="riderList"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:15px; color:var(--emerald);">👥 कस्टमर्स</h3>
+        <div id="custList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: SETTINGS, UPI & APP UPDATE MANAGER -->
+    <div id="tabSettings" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:15px; color:var(--emerald);">⚙️ कमीशन और Admin UPI सेटिंग्स</h3>
+        <div class="grid2">
+          <div><label style="font-size:11px;">डिलीवरी शुल्क (₹)</label><input type="number" id="sDelivery" /></div>
+          <div><label style="font-size:11px;">कमीशन (%)</label><input type="number" id="sComm" /></div>
+          <div><label style="font-size:11px;">न्यूनतम कमीशन (₹)</label><input type="number" id="sMinComm" /></div>
+          <div><label style="font-size:11px;">Admin पासवर्ड बदलें</label><input type="text" id="sAdmPass" placeholder="नया पासवर्ड" /></div>
+        </div>
+        <input type="text" id="sUpiId" placeholder="Admin UPI ID (जैसे: 8175873753@ybl)" />
+        <div class="grid2">
+          <input type="text" id="sBank" placeholder="बैंक का नाम" />
+          <input type="text" id="sAcc" placeholder="अकाउंट नंबर" />
+        </div>
+        <input type="text" id="sIfsc" placeholder="IFSC कोड" />
+        <button class="btn btn-emerald" style="width:100%; padding:10px;" onclick="saveSettings()">💾 सेटिंग्स सेव करें</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:15px; color:var(--emerald);">🚀 इन-ऐप अपडेट मैनेजर (App Updates)</h3>
+        <select id="updAppKey">
+          <option value="customer">Customer App (customer)</option>
+          <option value="partner">Partner App (partner)</option>
+          <option value="rider">Rider App (rider)</option>
+          <option value="admin">Admin App (admin)</option>
+        </select>
+        <div class="grid2">
+          <input type="number" id="updVerCode" placeholder="नया Version Code (जैसे: 2)" />
+          <select id="updForce">
+            <option value="false">Force Update: नहीं</option>
+            <option value="true">Force Update: हाँ</option>
+          </select>
+        </div>
+        <input type="text" id="updApkUrl" placeholder="APK Download Link (GitHub Release URL)" />
+        <input type="text" id="updMsg" placeholder="अपडेट मैसेज (English में)" />
+        <button class="btn btn-saffron" style="width:100%; padding:10px;" onclick="publishAppUpdate()">🚀 अपडेट पब्लिश करें</button>
+      </div>
+    </div>
+
+    <footer>© 2026 Katra Zayka Admin • Powered by <strong>Barkati Tech</strong></footer>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-    const db = getDatabase(initializeApp({ databaseURL: "https://katra-zayka-default-rtdb.asia-southeast1.firebasedatabase.app/" }));
-
-    let fullDb = {}, adminPin = "1234";
-    let notifiedVerifyIds = new Set(JSON.parse(localStorage.getItem("kz_admin_seen") || "[]"));
-    let audioCtx = null;
-
-    window.pop = (t,m,i="✅") => { popIcon.textContent=i; popTitle.textContent=t; popMsg.textContent=m; actionPopup.classList.remove("hidden"); };
-    window.viewImg = (src) => { imgModalSrc.src=src; imgModal.classList.remove("hidden"); };
-    function compress(f){ return new Promise(res=>{ if(!f)return res(""); const r=new FileReader(); r.onload=e=>{ const i=new Image(); i.onload=()=>{ const c=document.createElement("canvas"),s=Math.min(1,480/i.width); c.width=i.width*s; c.height=i.height*s; c.getContext("2d").drawImage(i,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",0.65));}; i.src=e.target.result;}; r.readAsDataURL(f); }); }
-
-    // --- Urgent Notification Channel (katra_orders_urgent) ---
-    async function setupUrgentChannel() {
-      const LN = window.Capacitor?.Plugins?.LocalNotifications;
-      if (!LN) return;
-      try {
-        await LN.requestPermissions();
-        await LN.createChannel({
-          id: "katra_orders_urgent",
-          name: "Katra Zayka Admin Alerts",
-          description: "Payment verification urgent alerts",
-          importance: 5, visibility: 1, vibration: true, lights: true
-        });
-      } catch (e) {}
-    }
-    setupUrgentChannel();
-
-    async function triggerAdminAlert(title, body) {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = "triangle"; osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.45, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + 0.55);
-        if (navigator.vibrate) navigator.vibrate([350, 150, 350]);
-      } catch (e) {}
-      try {
-        const LN = window.Capacitor?.Plugins?.LocalNotifications;
-        if (LN) {
-          await LN.schedule({
-            notifications: [{
-              id: Math.floor(Date.now() % 100000), title, body,
-              channelId: "katra_orders_urgent", ongoing: false, autoCancel: true,
-              smallIcon: "ic_launcher", schedule: { at: new Date(Date.now() + 200) }
-            }]
-          });
-        }
-      } catch (e) {}
-    }
-
-    onValue(ref(db,".info/connected"), s => connStatus.textContent = s.val() ? "🟢 Live Connected" : "🔴 Offline");
-    onValue(ref(db), s => {
-      fullDb = s.val() || {};
-      if(fullDb.settings?.adminPin) adminPin=String(fullDb.settings.adminPin);
-      renderAll();
-      checkKzAppUpdate(fullDb.app_updates?.admin);
-    });
-
-    function renderAll() {
-      const s = fullDb.settings || {};
-      setComm.value=s.commission??10; setMinComm.value=s.minCommission??15; setBaseDel.value=s.baseDelivery??20; setCodLimit.value=s.codLimit??1500;
-      if(s.payment){ aUpi.value=s.payment.upiId||""; aBank.value=s.payment.bankName||""; aAc.value=s.payment.accountNo||""; aIfsc.value=s.payment.ifsc||""; }
-
-      const orders = Object.entries(fullDb.orders||{}).reverse();
-      const done = orders.filter(([k,o])=>o&&o.status==="delivered");
-      const waitPay = orders.filter(([k,o])=>o&&o.status==="awaiting_payment_verification");
-
-      waitPay.forEach(([id, o]) => {
-        if (!notifiedVerifyIds.has(id)) {
-          notifiedVerifyIds.add(id);
-          localStorage.setItem("kz_admin_seen", JSON.stringify([...notifiedVerifyIds]));
-          triggerAdminAlert(`💳 Payment Verify #${id.slice(-5)}`, `${o.customerName || "Customer"} • ₹${o.total || 0} • UTR: ${o.utr || "Screenshot"}`);
-        }
-      });
-
-      stRev.textContent = `₹${done.reduce((a,[k,o])=>a+Number(o.total||0),0)}`;
-      stComm.textContent = `₹${done.reduce((a,[k,o])=>a+Number(o.adminCommission||0),0)}`;
-      stPayWait.textContent = waitPay.length;
-      stOrders.textContent = orders.length;
-      const otps = Object.entries(fullDb.otp_requests||{}).filter(([k,v])=>v&&v.status==="pending");
-      const kycs = Object.entries(fullDb.kyc_requests||{});
-      stOtp.textContent=otps.length; stKyc.textContent=kycs.filter(([k,v])=>v.status==="pending").length;
-
-      verifyPayList.innerHTML = waitPay.map(([id,o])=>`
-        <div class="item" style="border-left:4px solid var(--amber);">
-          <div class="row">
-            ${o.customerPayProof?`<img src="${o.customerPayProof}" class="doc-thumb" onclick="viewImg('${o.customerPayProof}')"/>`:""}
-            <div style="font-size:13px;">
-              <strong>#${id.slice(-5)} • ₹${o.total}</strong> (${o.customerName})<br>
-              UTR: <strong style="color:var(--blue);font-size:14px;">${o.utr||"-"}</strong><br>
-              ${o.restaurantName} — ${o.itemsText||""}
-            </div>
-          </div>
-          <div class="row">
-            <button class="btn btn-green" onclick="approveOrderPayment('${id}')">✅ Approve & Place Order</button>
-            <button class="btn btn-red" onclick="rejectOrderPayment('${id}')">❌ Reject Payment</button>
-          </div>
-        </div>`).join("") || `<small style="color:var(--muted);">कोई पेंडिंग ऑनलाइन पेमेंट नहीं है।</small>`;
-
-      restWalletList.innerHTML = Object.entries(fullDb.restaurants||{}).map(([id,r])=>{
-        const bal = Number(r.walletBalance||0);
-        const upi = r.bank?.upiId || "";
-        const upiUrl = (upi && bal > 0) ? `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(r.name||"Restaurant")}&am=${bal}&cu=INR&tn=${encodeURIComponent("Katra Zayka Payout")}` : "";
-        return `<div class="item">
-          <div style="font-size:13px;"><strong>${r.name||id}</strong><br>वॉलेट देय: <strong>₹${bal}</strong> | UPI: ${upi||"-"}</div>
-          ${bal>0 ? `<div class="row">
-            ${upiUrl ? `<a class="btn btn-blue" href="${upiUrl}">📲 Pay UPI ₹${bal}</a>` : ""}
-            <button class="btn btn-green" onclick="settleRest('${id}',${bal},${r.totalPaid||0})">💵 Mark Paid (Cash/Done)</button>
-          </div>` : `<small style="color:var(--green);">Settled</small>`}
-        </div>`;
-      }).join("") || `<small>कोई रेस्टोरेंट नहीं।</small>`;
-
-      riderWalletList.innerHTML = Object.entries(fullDb.riders||{}).map(([id,r])=>{
-        const bal = Number(r.walletBalance||0), due = Number(r.codDue||0);
-        const upi = r.bank?.upiId || "";
-        const upiUrl = (upi && bal > 0) ? `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(r.name||"Rider")}&am=${bal}&cu=INR&tn=${encodeURIComponent("Katra Zayka Rider Payout")}` : "";
-        return `<div class="item">
-          <div style="font-size:13px;"><strong>${r.name||id}</strong><br>कमाई वॉलेट: ₹${bal} | COD देय: <strong style="color:var(--red);">-₹${due}</strong> | UPI: ${upi||"-"}</div>
-          <div class="row">
-            ${due>0 ? `<button class="btn btn-amber" onclick="clearCod('${id}')">COD Received</button>` : ""}
-            ${upiUrl ? `<a class="btn btn-blue" href="${upiUrl}">📲 Pay UPI ₹${bal}</a>` : ""}
-            ${bal>0 ? `<button class="btn btn-green" onclick="payRider('${id}')">💵 Mark Paid</button>` : ""}
-          </div>
-        </div>`;
-      }).join("") || `<small>कोई राइडर नहीं।</small>`;
-
-      otpList.innerHTML = otps.map(([id,v])=>`<div class="item"><strong>${v.phone||id}</strong><button class="btn btn-green" onclick="approveOtp('${id}','${v.phone||id}')">WhatsApp OTP भेजें</button></div>`).join("") || `<small>कोई पेंडिंग OTP नहीं।</small>`;
-      kycList.innerHTML = kycs.map(([id,v])=>`<div class="item"><div class="row">${v.docImg?`<img src="${v.docImg}" class="doc-thumb" onclick="viewImg('${v.docImg}')"/>`:""}<div style="font-size:13px;"><strong>${v.name||id}</strong> (${v.status})<br>${v.docNo||""}</div></div><div class="row"><button class="btn btn-green" onclick="updateKyc('${id}','approved')">Approve</button><button class="btn btn-red" onclick="updateKyc('${id}','rejected')">Reject</button></div></div>`).join("") || `<small>कोई KYC नहीं।</small>`;
-      orderList.innerHTML = orders.map(([id,o])=>`<div class="item"><div style="font-size:13px;"><strong>#${id.slice(-5)} • ₹${o.total}</strong> (${o.status})<br>${o.customerName} → ${o.restaurantName} | कमीशन: ₹${o.adminCommission||0}</div>${o.customerPayProof?`<img src="${o.customerPayProof}" class="doc-thumb" onclick="viewImg('${o.customerPayProof}')"/>`:""}</div>`).join("") || `<small>कोई ऑर्डर नहीं।</small>`;
-      userList.innerHTML = Object.entries(fullDb.users||{}).map(([id,v])=>`<div class="item"><div><strong>${v.name||id}</strong> (${v.role})</div><button class="btn ${v.blocked?'btn-green':'btn-red'}" onclick="toggleBlock('${id}',${!v.blocked})">${v.blocked?'Unblock':'Block'}</button></div>`).join("");
-    }
-
-    // --- Brand Logo Generator for PDF Header ---
-    function getBrandLogoDataUrl() {
-      const c = document.createElement("canvas"); c.width = 180; c.height = 180;
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 180, 180);
-      ctx.beginPath(); ctx.arc(90, 90, 78, 0, Math.PI * 2);
-      ctx.fillStyle = "#0b1f3a"; ctx.fill();
-      ctx.lineWidth = 6; ctx.strokeStyle = "#d4af37"; ctx.stroke();
-      ctx.fillStyle = "#d4af37"; ctx.font = "bold 56px system-ui,sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("KZ", 90, 82);
-      ctx.font = "bold 18px system-ui,sans-serif"; ctx.fillStyle = "#ffffff"; ctx.fillText("KATRA ZAYKA", 90, 128);
-      return c.toDataURL("image/png");
-    }
-
-    // --- Full PDF & Excel Exports ---
-    window.exportAdminPDF = () => {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      doc.addImage(getBrandLogoDataUrl(), "PNG", 14, 10, 22, 22);
-      doc.setFontSize(18); doc.setTextColor(11, 31, 58); doc.text("KATRA ZAYKA", 42, 19);
-      doc.setFontSize(10); doc.setTextColor(80, 80, 80);
-      doc.text("by Barkati Tech • Master Admin Report", 42, 25);
-      doc.text(`Generated: ${new Date().toLocaleString()}`, 42, 31);
-      doc.setDrawColor(212, 175, 55); doc.line(14, 36, 196, 36);
-      const rows = Object.entries(fullDb.orders||{}).map(([id,o])=>[id, o.customerName||"", o.restaurantName||"", `Rs. ${o.total||0}`, `Rs. ${o.adminCommission||0}`, o.utr||"-", o.status||""]);
-      doc.autoTable({ startY: 42, head: [["Order ID","Customer","Restaurant","Total","Commission","UTR","Status"]], body: rows, styles:{fontSize:8}, headStyles:{fillColor:[11,31,58]} });
-      doc.save(`Katra_Zayka_Admin_Report_${new Date().toISOString().slice(0,10)}.pdf`);
-    };
-
-    window.exportAdminExcel = () => {
-      const headerRows = [["KATRA ZAYKA — BY BARKATI TECH"],["Master Admin Report"],[`Generated: ${new Date().toLocaleString()}`],[],["Order ID","Customer","Restaurant","Items","Total (INR)","Commission (INR)","UTR","Status"]];
-      const dataRows = Object.entries(fullDb.orders||{}).map(([id,o])=>[id, o.customerName||"", o.restaurantName||"", o.itemsText||"", Number(o.total||0), Number(o.adminCommission||0), o.utr||"", o.status||""]);
-      const ws = XLSX.utils.aoa_to_sheet([...headerRows, ...dataRows]);
-      ws["!cols"] = [{wch:16},{wch:18},{wch:18},{wch:28},{wch:12},{wch:14},{wch:16},{wch:18}];
-      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Orders Report");
-      XLSX.writeFile(wb, `Katra_Zayka_Admin_Report_${new Date().toISOString().slice(0,10)}.xlsx`);
-    };
-
-    // --- In-App Update Pop-up Checker ---
-    const KZ_CURRENT_VERSION = 1;
-    function checkKzAppUpdate(data) {
-      if (!data) return;
-      const latestVer = Number(data.versionCode || 0);
-      const apkUrl = data.apkUrl || "";
-      if (latestVer > KZ_CURRENT_VERSION && apkUrl) {
-        document.getElementById("kzCurrVer").innerText = KZ_CURRENT_VERSION;
-        document.getElementById("kzNewVer").innerText = latestVer;
-        if (data.message) document.getElementById("kzUpdateMsg").innerText = data.message;
-        document.getElementById("kzUpdateBtn").href = apkUrl;
-        document.getElementById("kzLaterBtn").style.display = data.forceUpdate ? "none" : "block";
-        document.getElementById("kzUpdateOverlay").style.display = "flex";
-      }
-    }
-
-    window.approveOrderPayment = async (id) => {
-      await update(ref(db,`orders/${id}`),{ status:"placed", riderStatus:"searching_rider", paymentVerified:true, approvedAt:Date.now() });
-      pop("पेमेंट अप्रूव हो गया! 🎉", "ऑर्डर अब अपने-आप placed होकर रेस्टोरेंट और राइडर दोनों के पास चला गया है।", "✅");
-    };
-    window.rejectOrderPayment = async (id) => {
-      if(!confirm("यह ऑनलाइन पेमेंट रिजेक्ट करें?")) return;
-      await update(ref(db,`orders/${id}`),{ status:"payment_rejected", riderStatus:"cancelled", paymentVerified:false });
-      pop("पेमेंट रिजेक्ट", "कस्टमर को Payment Rejected दिख जाएगा।", "❌");
-    };
-
-    window.settleRest = async (id,bal,paid) => { if(!confirm(`₹${bal} पेआउट Mark Paid करें?`)) return; await update(ref(db,`restaurants/${id}`),{walletBalance:0,totalPaid:Number(paid)+Number(bal)}); pop("पेआउट सेटल!",`₹${bal} रेस्टोरेंट वॉलेट से क्लियर हो गए।`,"💰"); };
-    window.clearCod = async (id) => { if(!confirm("राइडर से COD कैश प्राप्त हुआ?")) return; await update(ref(db,`riders/${id}`),{codDue:0}); pop("COD प्राप्त!","राइडर का माइनस बैलेंस ज़ीरो हो गया।","✅"); };
-    window.payRider = async (id) => { if(!confirm("राइडर पेआउट Mark Paid करें?")) return; await update(ref(db,`riders/${id}`),{walletBalance:0}); pop("राइडर पेआउट सफल!","राइडर का वॉलेट क्लियर हो गया।","✅"); };
-    window.loginAdmin = () => { if(adminPinInput.value.trim()===adminPin){ loginScreen.classList.add("hidden"); localStorage.setItem("kz_admin_logged","1"); } else pop("गलत PIN","सही PIN डालें।","❌"); };
-    window.logoutAdmin = () => { localStorage.removeItem("kz_admin_logged"); location.reload(); };
-    if(localStorage.getItem("kz_admin_logged")==="1") loginScreen.classList.add("hidden");
-    window.showTab = (id,b) => { ["tabVerifyPay","tabWallets","tabOtp","tabKyc","tabOrders","tabUsers","tabSettings","tabBackup"].forEach(t=>document.getElementById(t).classList.add("hidden")); document.getElementById(id).classList.remove("hidden"); document.querySelectorAll(".tab-btn").forEach(x=>x.classList.remove("active")); b.classList.add("active"); };
-    window.generateManualOtp = () => { const p=manualPhone.value.replace(/\D/g,"").slice(-10), otp=Math.floor(1000+Math.random()*9000); set(ref(db,`otp_requests/${p}`),{phone:p,otp,status:"sent",ts:Date.now()}); window.open(`https://wa.me/91${p}?text=${encodeURIComponent("Katra Zayka OTP: "+otp)}`,"_blank"); pop("OTP तैयार",`OTP: ${otp}`,"📲"); };
-    window.approveOtp = (id,p) => { const otp=Math.floor(1000+Math.random()*9000); update(ref(db,`otp_requests/${id}`),{otp,status:"sent"}); window.open(`https://wa.me/91${String(p).replace(/\D/g,"").slice(-10)}?text=${encodeURIComponent("Katra Zayka OTP: "+otp)}`,"_blank"); };
-    window.updateKyc = async (id,status) => { await update(ref(db,`kyc_requests/${id}`),{status}); pop("KYC अपडेट",status.toUpperCase(),"📄"); };
-    window.toggleBlock = async (id,b) => { await update(ref(db,`users/${id}`),{blocked:b}); pop("यूज़र अपडेट",b?"अकाउंट ब्लॉक किया गया":"अकाउंट अनब्लॉक किया गया","👤"); };
-    window.saveSettings = async () => {
-      const payment = { upiId:aUpi.value.trim(), bankName:aBank.value.trim(), accountNo:aAc.value.trim(), ifsc:aIfsc.value.trim() };
-      if(aQr.files[0]) payment.qrImg = await compress(aQr.files[0]);
-      const p = { commission:Number(setComm.value), minCommission:Number(setMinComm.value), baseDelivery:Number(setBaseDel.value), codLimit:Number(setCodLimit.value), payment };
-      if(setNewPin.value.trim()) p.adminPin = setNewPin.value.trim();
-      await update(ref(db,"settings"), p); pop("सेटिंग्स सेव!","रेट स्लैब्स और Admin बैंक डिटेल्स अपडेट हो गईं।","⚙️");
-    };
-    window.downloadJsonBackup = () => { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(fullDb,null,2)],{type:"application/json"})); a.download="katra_zayka_backup.json"; a.click(); };
-    window.downloadOrdersCsv = () => { const rows=[["ID","Customer","Restaurant","Total","Commission","Status"]]; Object.entries(fullDb.orders||{}).forEach(([id,o])=>rows.push([id,o.customerName,o.restaurantName,o.total,o.adminCommission||0,o.status])); const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"})); a.download="katra_zayka_orders.csv"; a.click(); };
-  </script>
-  <script>
-    (function(){
-      const DICT=[["पेमेंट वेरिफाई","Verify Payments"],["वॉलेट / सेटलमेंट","Wallets / Settlement"],["KYC व्यूअर","KYC Viewer"],["सभी ऑर्डर्स","All Orders"],["यूज़र्स / ब्लॉक","Users / Block"],["रेट व Admin बैंक","Rates & Admin Bank"],["बैकअप","Backup"],["कुल रेवेन्यू","Total Revenue"],["पेंडिंग पेमेंट","Pending Payments"],["कुल ऑर्डर","Total Orders"],["पेंडिंग OTP","Pending OTP"],["पेंडिंग KYC","Pending KYC"],["सभी सेटिंग्स सेव करें","Save All Settings"]];
-      function tr(l){ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false); let n; while(n=w.nextNode()){ if(!n.nodeValue.trim())continue; let v=n.nodeValue; for(const[h,e]of DICT){ if(l==="en"&&v.includes(h))v=v.split(h).join(e); if(l==="hi"&&v.includes(e))v=v.split(e).join(h);} if(v!==n.nodeValue)n.nodeValue=v; } }
-      let cur=localStorage.getItem("kz_a_lang")||"hi";
-      window.toggleLang=()=>{ cur=cur==="hi"?"en":"hi"; localStorage.setItem("kz_a_lang",cur); tr(cur); langBtn.textContent=cur==="hi"?"EN":"हिंदी"; };
-      if(cur==="en") setTimeout(()=>tr("en"),400);
-    })();
-  </script>
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="active" onclick="switchTab('orders', this)"><span>📦</span><span>ऑर्डर्स</span></button>
+    <button onclick="switchTab('otps', this)"><span>📲</span><span>OTPs</span></button>
+    <button onclick="switchTab('users', this)"><span>👥</span><span>यूज़र्स</span></button>
+    <button onclick="switchTab('settings', this)"><span>⚙️</span><span>सेटिंग्स</span></button>
+  </nav>
 
   <!-- === Katra Zayka Admin In-App Update Pop-up (English) === -->
   <div id="kzUpdateOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:99999; align-items:center; justify-content:center; padding:16px;">
-    <div style="background:#fff; width:100%; max-width:380px; border-radius:16px; padding:20px; text-align:center; border:3px solid #0b1f3a; font-family:system-ui,sans-serif;">
-      <h2 style="color:#0b1f3a; margin-bottom:8px;">🚀 Update Available!</h2>
+    <div style="background:#fff; width:100%; max-width:380px; border-radius:16px; padding:20px; text-align:center; border:3px solid #0f5132; font-family:system-ui,sans-serif;">
+      <h2 style="color:#0f5132; margin-bottom:8px;">🚀 Update Available!</h2>
       <p id="kzUpdateMsg" style="font-size:0.9rem; color:#333; margin-bottom:10px;">
         A new version of Katra Zayka Admin is available. Update now for the latest features and improvements.
       </p>
       <p style="font-size:0.82rem; color:#666; margin-bottom:16px;">
-        Current Version: <strong id="kzCurrVer">1</strong> &nbsp;|&nbsp; Latest Version: <strong id="kzNewVer" style="color:#d97706;">-</strong>
+        Current Version: <strong id="kzCurrVer">1</strong> &nbsp;|&nbsp; Latest Version: <strong id="kzNewVer" style="color:#e65c00;">-</strong>
       </p>
-      <a id="kzUpdateBtn" href="#" target="_blank" style="display:block; width:100%; padding:12px; background:#d4af37; color:#0b1f3a; font-weight:700; text-decoration:none; border-radius:10px; margin-bottom:8px;">
+      <a id="kzUpdateBtn" href="#" target="_blank" style="display:block; width:100%; padding:12px; background:#e65c00; color:#fff; font-weight:700; text-decoration:none; border-radius:10px; margin-bottom:8px;">
         ⬇️ Update Now
       </a>
-      <button id="kzLaterBtn" onclick="document.getElementById('kzUpdateOverlay').style.display='none'" style="width:100%; padding:10px; background:transparent; color:#0b1f3a; border:1.5px solid #0b1f3a; font-weight:700; border-radius:10px; cursor:pointer;">
+      <button id="kzLaterBtn" onclick="document.getElementById('kzUpdateOverlay').style.display='none'" style="width:100%; padding:10px; background:transparent; color:#0f5132; border:1.5px solid #0f5132; font-weight:700; border-radius:10px; cursor:pointer;">
         Later
       </button>
     </div>
   </div>
+
+  <script>
+    // ========= 1. Firebase Compat Init =========
+    var firebaseConfig = {
+      databaseURL: "https://katra-zayka-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    };
+    var db = null;
+    try {
+      if (typeof firebase !== "undefined") {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+      }
+    } catch (e) { console.log("Firebase init error:", e); }
+
+    // ========= 2. Global State =========
+    var isAdmin = localStorage.getItem("kz_admin_auth") === "1";
+    var allOrders = [], allRests = {}, allRiders = {}, allUsers = {}, allOtps = {}, settings = {};
+    var mapInstance = null, riderMarker = null, destMarker = null, routeLine = null, activeTrackRef = null;
+    var multiMarkers = [];
+
+    function todayKey() { return new Date().toISOString().slice(0, 10); }
+    function pop(title, msg, icon) {
+      document.getElementById("popIcon").textContent = icon || "✅";
+      document.getElementById("popTitle").textContent = title;
+      document.getElementById("popMsg").textContent = msg;
+      document.getElementById("actionPopup").classList.remove("hidden");
+    }
+
+    // ========= 3. Admin Login =========
+    async function doAdminLogin() {
+      var u = document.getElementById("admUser").value.trim().toLowerCase();
+      var p = document.getElementById("admPass").value.trim();
+      if (u !== "admin") return pop("गलत ID", "Admin ID 'admin' दर्ज करें।", "❌");
+      var savedPass = "1234";
+      if (db) {
+        try {
+          var s = (await db.ref("settings/adminPassword").get()).val();
+          if (s) savedPass = String(s);
+        } catch (e) {}
+      }
+      if (p !== savedPass) return pop("गलत पासवर्ड", "कृपया सही Admin पासवर्ड दर्ज करें।", "❌");
+      localStorage.setItem("kz_admin_auth", "1");
+      isAdmin = true;
+      initApp();
+    }
+    function doLogout() { localStorage.removeItem("kz_admin_auth"); location.reload(); }
+
+    // ========= 4. App Init =========
+    function initApp() {
+      if (!isAdmin || !db) return;
+      document.getElementById("authScreen").classList.add("hidden");
+
+      db.ref("orders").on("value", function(snap) {
+        var val = snap.val() || {};
+        allOrders = Object.entries(val)
+          .map(function(e) { return Object.assign({}, e[1], { _key: e[0] }); })
+          .sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+        renderOrders();
+      });
+      db.ref("restaurants").on("value", function(snap) { allRests = snap.val() || {}; renderUsers(); });
+      db.ref("riders").on("value", function(snap) { allRiders = snap.val() || {}; renderUsers(); });
+      db.ref("users").on("value", function(snap) { allUsers = snap.val() || {}; renderUsers(); });
+      db.ref("otp_requests").on("value", function(snap) { allOtps = snap.val() || {}; renderOtps(); });
+      db.ref("settings").on("value", function(snap) {
+        settings = snap.val() || {};
+        var p = settings.payment || {};
+        document.getElementById("sDelivery").value = settings.baseDelivery || 20;
+        document.getElementById("sComm").value = settings.commission || 10;
+        document.getElementById("sMinComm").value = settings.minCommission || 15;
+        document.getElementById("sUpiId").value = p.upiId || "";
+        document.getElementById("sBank").value = p.bankName || "";
+        document.getElementById("sAcc").value = p.accountNo || "";
+        document.getElementById("sIfsc").value = p.ifsc || "";
+      });
+    }
+
+    // ========= 5. Orders & Payment Verification =========
+    function setTodayDateFilter() {
+      document.getElementById("ordDateFilter").value = todayKey();
+      renderOrders();
+    }
+
+    function clearDateFilter() {
+      document.getElementById("ordDateFilter").value = "";
+      renderOrders();
+    }
+
+    function showStatSummary(type) {
+      var selDate = (document.getElementById("ordDateFilter") ? document.getElementById("ordDateFilter").value : "");
+      var dateLabel = selDate ? ("तारीख: " + selDate) : "सभी तारीखें (All Time)";
+
+      var list = allOrders.filter(function(o) {
+        if (!selDate) return true;
+        var oDate = o.dateKey || (o.createdAt ? new Date(o.createdAt).toISOString().slice(0, 10) : "");
+        return oDate === selDate;
+      });
+
+      if (type === "orders") {
+        var delivered = list.filter(function(o){ return o.status === "delivered"; }).length;
+        var active = list.filter(function(o){ return o.status !== "delivered" && o.status !== "cancelled" && o.status !== "rejected" && o.status !== "payment_rejected"; }).length;
+        var cancelled = list.filter(function(o){ return o.status === "cancelled" || o.status === "rejected" || o.status === "payment_rejected"; }).length;
+        pop("कुल ऑर्डर समरी",
+          dateLabel + "\n\n" +
+          "📦 कुल ऑर्डर: " + list.length + "\n" +
+          "✅ डिलीवर्ड: " + delivered + "\n" +
+          "🛵 एक्टिव/पेंडिंग: " + active + "\n" +
+          "❌ कैंसल/रिजेक्टेड: " + cancelled,
+          "📦"
+        );
+      } else if (type === "waitPay") {
+        var wp = list.filter(function(o){ return o.status === "awaiting_payment_verification"; });
+        var wpAmt = wp.reduce(function(s,o){ return s + (Number(o.total)||0); }, 0);
+        pop("पेमेंट पेंडिंग समरी",
+          dateLabel + "\n\n" +
+          "⏳ कुल पेंडिंग ऑर्डर: " + wp.length + "\n" +
+          "💰 कुल अमाउंट: ₹" + wpAmt + "\n\n" +
+          (wp.length ? "ऑर्डर्स: " + wp.slice(0, 6).map(function(o){ return "#" + (o.orderId||o._key) + " (₹" + (o.total||0) + ")"; }).join(", ") : "कोई पेंडिंग पेमेंट नहीं है।"),
+          "⏳"
+        );
+      } else if (type === "sales") {
+        var valid = list.filter(function(o){ return o.status !== "cancelled" && o.status !== "rejected" && o.status !== "payment_rejected"; });
+        var totalSales = valid.reduce(function(s,o){ return s + (Number(o.total)||0); }, 0);
+        var codSales = valid.filter(function(o){ return o.payMode === "COD"; }).reduce(function(s,o){ return s + (Number(o.total)||0); }, 0);
+        var onlSales = valid.filter(function(o){ return o.payMode !== "COD"; }).reduce(function(s,o){ return s + (Number(o.total)||0); }, 0);
+        var foodSum = valid.reduce(function(s,o){ return s + (Number(o.foodTotal)||0); }, 0);
+        var delSum = valid.reduce(function(s,o){ return s + (Number(o.deliveryFee)||0); }, 0);
+        pop("कुल बिक्री समरी",
+          dateLabel + "\n\n" +
+          "💰 कुल बिक्री: ₹" + totalSales + "\n" +
+          "💵 COD बिक्री: ₹" + codSales + "\n" +
+          "📱 Online UPI बिक्री: ₹" + onlSales + "\n" +
+          "🍽️ फ़ूड टोटल: ₹" + foodSum + "\n" +
+          "🛵 डिलीवरी शुल्क: ₹" + delSum,
+          "💰"
+        );
+      } else if (type === "comm") {
+        var delOrd = list.filter(function(o){ return o.status === "delivered"; });
+        var totalComm = delOrd.reduce(function(s,o){ return s + (Number(o.adminCommission)||0); }, 0);
+        var restNet = delOrd.reduce(function(s,o){ return s + (Number(o.restaurantNet)||0); }, 0);
+        var riderEarn = delOrd.reduce(function(s,o){ return s + (Number(o.deliveryFee)||0); }, 0);
+
+        document.getElementById("popIcon").textContent = "👑";
+        document.getElementById("popTitle").textContent = "कुल कमीशन समरी";
+        document.getElementById("popMsg").innerHTML =
+          '<div style="font-size:12px; color:#606d66; margin-bottom:10px;">' + dateLabel + ' — डिटेल देखने के लिए किसी भी ऑप्शन पर क्लिक करें:</div>' +
+          '<button class="btn btn-outline" style="width:100%; justify-content:space-between; margin-bottom:6px; padding:10px;" onclick="showCommOrderWise(\'delivered\')"><span>✅ डिलीवर्ड ऑर्डर</span><strong>' + delOrd.length + '</strong></button>' +
+          '<button class="btn btn-outline" style="width:100%; justify-content:space-between; margin-bottom:6px; padding:10px;" onclick="showCommOrderWise(\'admin\')"><span>👑 Admin कमीशन</span><strong>₹' + totalComm + '</strong></button>' +
+          '<button class="btn btn-outline" style="width:100%; justify-content:space-between; margin-bottom:6px; padding:10px;" onclick="showCommOrderWise(\'restaurant\')"><span>🍽️ रेस्टोरेंट नेट पेआउट</span><strong>₹' + restNet + '</strong></button>' +
+          '<button class="btn btn-outline" style="width:100%; justify-content:space-between; padding:10px;" onclick="showCommOrderWise(\'rider\')"><span>🛵 राइडर डिलीवरी कमाई</span><strong>₹' + riderEarn + '</strong></button>';
+        document.getElementById("actionPopup").classList.remove("hidden");
+      }
+    }
+
+    function showCommOrderWise(subType) {
+      var selDate = (document.getElementById("ordDateFilter") ? document.getElementById("ordDateFilter").value : "");
+      var dateLabel = selDate ? ("तारीख: " + selDate) : "सभी तारीखें (All Time)";
+      var delOrd = allOrders.filter(function(o) {
+        if (o.status !== "delivered") return false;
+        if (!selDate) return true;
+        var oDate = o.dateKey || (o.createdAt ? new Date(o.createdAt).toISOString().slice(0, 10) : "");
+        return oDate === selDate;
+      });
+
+      var title = "डिलीवर्ड ऑर्डर लिस्ट";
+      var rowsHtml = "";
+      var grand = 0;
+
+      if (!delOrd.length) {
+        rowsHtml = '<div style="padding:10px; color:#606d66;">इस तारीख में कोई डिलीवर्ड ऑर्डर नहीं मिला।</div>';
+      } else {
+        rowsHtml = delOrd.map(function(o) {
+          var oid = o.orderId || o._key;
+          var amt = 0, meta = "";
+          if (subType === "admin") {
+            title = "👑 Admin कमीशन (ऑर्डर वाइज़)";
+            amt = Number(o.adminCommission) || 0;
+            meta = (o.restaurantName || "-") + " • कुल बिल: ₹" + (o.total || 0);
+          } else if (subType === "restaurant") {
+            title = "🍽️ रेस्टोरेंट नेट पेआउट (ऑर्डर वाइज़)";
+            amt = Number(o.restaurantNet) || 0;
+            meta = (o.restaurantName || "-") + " • फ़ूड: ₹" + (o.foodTotal || 0);
+          } else if (subType === "rider") {
+            title = "🛵 राइडर कमाई (ऑर्डर वाइज़)";
+            amt = Number(o.deliveryFee) || 0;
+            meta = "राइडर: " + (o.riderName || "-");
+          } else {
+            title = "✅ डिलीवर्ड ऑर्डर्स (डिटेल)";
+            amt = Number(o.total) || 0;
+            meta = (o.restaurantName || "-") + " → " + (o.customerName || "-");
+          }
+          grand += amt;
+          return '<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed #eadfd2; text-align:left; font-size:12px;">' +
+            '<div><strong>#' + oid + '</strong><br><small style="color:#606d66;">' + meta + '</small></div>' +
+            '<strong style="color:#0f5132;">₹' + amt + '</strong>' +
+          '</div>';
+        }).join("");
+      }
+
+      document.getElementById("popIcon").textContent = "📋";
+      document.getElementById("popTitle").textContent = title;
+      document.getElementById("popMsg").innerHTML =
+        '<div style="font-size:11px; color:#606d66; margin-bottom:6px;">' + dateLabel + '</div>' +
+        '<div style="max-height:240px; overflow-y:auto; margin-bottom:10px; padding-right:4px;">' + rowsHtml + '</div>' +
+        '<div style="display:flex; justify-content:space-between; font-weight:800; color:#0f5132; background:#e9f5ef; padding:8px 10px; border-radius:8px; margin-bottom:10px; font-size:13px;">' +
+          '<span>कुल टोटल</span><span>₹' + grand + '</span>' +
+        '</div>' +
+        '<button class="btn btn-outline" style="width:100%;" onclick="showStatSummary(\'comm\')">← वापस समरी पर जाएँ</button>';
+    }
+
+    function renderOrders() {
+      var filter = document.getElementById("ordFilter").value;
+      var q = (document.getElementById("ordSearch").value || "").toLowerCase();
+      var selDate = (document.getElementById("ordDateFilter") ? document.getElementById("ordDateFilter").value : "");
+
+      var dateMatchedOrders = allOrders.filter(function(o) {
+        if (!selDate) return true;
+        var oDate = o.dateKey || (o.createdAt ? new Date(o.createdAt).toISOString().slice(0, 10) : "");
+        return oDate === selDate;
+      });
+
+      var waitPay = dateMatchedOrders.filter(function(o){ return o.status === "awaiting_payment_verification"; }).length;
+      var sales = dateMatchedOrders.filter(function(o){ return o.status !== "cancelled" && o.status !== "rejected" && o.status !== "payment_rejected"; })
+        .reduce(function(s,o){ return s + (Number(o.total)||0); }, 0);
+      var comm = dateMatchedOrders.filter(function(o){ return o.status === "delivered"; })
+        .reduce(function(s,o){ return s + (Number(o.adminCommission)||0); }, 0);
+
+      document.getElementById("stOrders").textContent = dateMatchedOrders.length;
+      document.getElementById("stWaitPay").textContent = waitPay;
+      document.getElementById("stSales").textContent = "₹" + sales;
+      document.getElementById("stComm").textContent = "₹" + comm;
+
+      var list = dateMatchedOrders.filter(function(o) {
+        var matchF = filter === "all"
+          || (filter === "active" && o.status !== "delivered" && o.status !== "cancelled" && o.status !== "rejected")
+          || o.status === filter;
+        var matchQ = !q || (o.orderId||o._key).toLowerCase().includes(q)
+          || (o.customerName||"").toLowerCase().includes(q)
+          || (o.utr||"").toLowerCase().includes(q);
+        return matchF && matchQ;
+      });
+
+      document.getElementById("ordersList").innerHTML = list.length ? list.map(function(o) {
+        var key = o._key, displayId = o.orderId || key;
+        var isWait = o.status === "awaiting_payment_verification";
+        var dLat = o.lat || 28.0279, dLng = o.lng || 79.6606;
+        var tagCls = isWait ? "tag-amber" : (o.status === "delivered" ? "tag-open" : (o.status === "cancelled" || o.status === "rejected" ? "tag-closed" : "tag-blue"));
+        return '<div class="card order-card ' + (isWait?'pay-wait':'') + '">' +
+          '<div class="between"><strong>#' + displayId + ' • ₹' + (o.total||0) + '</strong><span class="tag ' + tagCls + '">' + (o.status||"").toUpperCase() + '</span></div>' +
+          '<p style="font-size:12px; margin:6px 0 2px;"><strong>' + (o.restaurantName||"") + '</strong> → <strong>' + (o.customerName||"") + '</strong> (' + (o.customerPhone||"") + ')</p>' +
+          '<p style="font-size:11px; color:var(--muted); margin:0 0 6px;">' + (o.itemsText||"") + '<br>भुगतान: <strong>' + (o.payMode||"COD") + '</strong>' + (o.utr ? ' | UTR: <strong>'+o.utr+'</strong>' : '') + ' | राइडर: ' + (o.riderName||"अभी नहीं") + '</p>' +
+          (o.customerPayProof ? '<img src="'+o.customerPayProof+'" class="proof-img" />' : '') +
+          '<div class="row" style="margin-top:8px;">' +
+            (isWait ? '<button class="btn btn-emerald" style="flex:1;" onclick="verifyPayment(\''+key+'\',true)">✅ Approve Payment</button><button class="btn btn-red" style="flex:1;" onclick="verifyPayment(\''+key+'\',false)">❌ Reject</button>' : '') +
+            '<button class="btn btn-outline" onclick="openAdminOrderMap(\''+key+'\',\''+displayId+'\','+dLat+','+dLng+')">🗺️ लाइव राइडर ट्रैक</button>' +
+          '</div></div>';
+      }).join("") : '<div class="card"><p style="color:var(--muted); font-size:13px; margin:0;">कोई ऑर्डर नहीं मिला।</p></div>';
+    }
+
+    async function verifyPayment(key, approve) {
+      if (approve) {
+        await db.ref("orders/" + key).update({ status: "placed", riderStatus: "searching_rider", paymentVerified: true });
+        pop("पेमेंट अप्रूव हो गया!", "ऑर्डर अब रेस्टोरेंट और राइडर्स को भेज दिया गया है।", "✅");
+      } else {
+        await db.ref("orders/" + key).update({ status: "payment_rejected", riderStatus: "cancelled", paymentVerified: false });
+        pop("पेमेंट रिजेक्ट किया गया", "ऑर्डर स्टेटस अपडेट कर दिया गया।", "❌");
+      }
+    }
+
+    // ========= 6. Live Rider Tracking Maps =========
+    function clearMultiMarkers() {
+      multiMarkers.forEach(function(m) { if (mapInstance) mapInstance.removeLayer(m); });
+      multiMarkers = [];
+    }
+
+    function openAdminOrderMap(key, displayId, destLat, destLng) {
+      document.getElementById("mapModal").classList.remove("hidden");
+      document.getElementById("mapTitle").textContent = "🗺️ लाइव ट्रैकिंग — #" + displayId;
+      document.getElementById("mapOrderInfo").textContent = "राइडर की लाइव लोकेशन लोड हो रही है...";
+      setTimeout(function() {
+        if (!mapInstance) {
+          mapInstance = L.map("adminTrackMap").setView([destLat, destLng], 15);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapInstance);
+        } else { mapInstance.setView([destLat, destLng], 15); mapInstance.invalidateSize(); }
+        clearMultiMarkers();
+        if (destMarker) mapInstance.removeLayer(destMarker);
+        destMarker = L.marker([destLat, destLng]).addTo(mapInstance).bindPopup("📍 कस्टमर का पता").openPopup();
+        if (activeTrackRef) activeTrackRef.off();
+        activeTrackRef = db.ref("orders/" + key);
+        activeTrackRef.on("value", function(snap) {
+          var o = snap.val();
+          if (!o) return;
+          if (o.status === "delivered") {
+            document.getElementById("mapOrderInfo").textContent = "✅ ऑर्डर #" + displayId + " डिलीवर हो चुका है।";
+            return;
+          }
+          var loc = o.riderLocation;
+          if (loc && loc.lat && loc.lng) {
+            document.getElementById("mapOrderInfo").textContent = "🛵 राइडर: " + (o.riderName||"Rider") + " (" + (o.riderPhone||"") + ") — LIVE";
+            if (riderMarker) riderMarker.setLatLng([loc.lat, loc.lng]);
+            else riderMarker = L.marker([loc.lat, loc.lng]).addTo(mapInstance).bindPopup("🛵 " + (o.riderName||"Rider")).openPopup();
+            if (routeLine) mapInstance.removeLayer(routeLine);
+            routeLine = L.polyline([[loc.lat, loc.lng], [destLat, destLng]], { color: "#e85d04", weight: 4, dashArray: "8, 8" }).addTo(mapInstance);
+            mapInstance.fitBounds(L.latLngBounds([[destLat, destLng], [loc.lat, loc.lng]]), { padding: [45, 45] });
+          } else {
+            document.getElementById("mapOrderInfo").textContent = "राइडर ने अभी GPS लोकेशन साझा नहीं की है।";
+          }
+        });
+      }, 220);
+    }
+
+    function openAllRidersMap() {
+      document.getElementById("mapModal").classList.remove("hidden");
+      document.getElementById("mapTitle").textContent = "🛵 सभी एक्टिव राइडर्स (Live Map)";
+      if (activeTrackRef) { activeTrackRef.off(); activeTrackRef = null; }
+      setTimeout(function() {
+        if (!mapInstance) {
+          mapInstance = L.map("adminTrackMap").setView([28.0279, 79.6606], 13);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapInstance);
+        } else { mapInstance.invalidateSize(); }
+        if (riderMarker) { mapInstance.removeLayer(riderMarker); riderMarker = null; }
+        if (destMarker) { mapInstance.removeLayer(destMarker); destMarker = null; }
+        if (routeLine) { mapInstance.removeLayer(routeLine); routeLine = null; }
+        clearMultiMarkers();
+
+        var active = allOrders.filter(function(o) { return o.status !== "delivered" && o.status !== "cancelled" && o.riderLocation && o.riderLocation.lat; });
+        if (!active.length) {
+          document.getElementById("mapOrderInfo").textContent = "अभी किसी भी एक्टिव राइडर की लाइव GPS लोकेशन उपलब्ध नहीं है।";
+          mapInstance.setView([28.0279, 79.6606], 13);
+          return;
+        }
+        var pts = [];
+        active.forEach(function(o) {
+          var m = L.marker([o.riderLocation.lat, o.riderLocation.lng]).addTo(mapInstance)
+            .bindPopup("🛵 " + (o.riderName||"Rider") + "<br>ऑर्डर: #" + (o.orderId||o._key) + "<br>📞 " + (o.riderPhone||""));
+          multiMarkers.push(m);
+          pts.push([o.riderLocation.lat, o.riderLocation.lng]);
+        });
+        document.getElementById("mapOrderInfo").textContent = active.length + " एक्टिव राइडर लाइव ट्रैक हो रहे हैं।";
+        mapInstance.fitBounds(L.latLngBounds(pts), { padding: [50, 50], maxZoom: 15 });
+      }, 220);
+    }
+
+    function closeAdminMap() {
+      document.getElementById("mapModal").classList.add("hidden");
+      if (activeTrackRef) { activeTrackRef.off(); activeTrackRef = null; }
+    }
+
+    // ========= 7. OTP Requests =========
+    function renderOtps() {
+      var list = Object.entries(allOtps).sort(function(a,b){ return (b[1].ts||0) - (a[1].ts||0); });
+      document.getElementById("otpList").innerHTML = list.length ? list.map(function(e) {
+        var phone = e[0], r = e[1];
+        return '<div class="list-item">' +
+          '<div style="font-size:12px;"><strong>' + phone + '</strong> (' + (r.role||"User") + ')<br>' +
+          (r.otp ? 'OTP: <strong style="color:var(--emerald); font-size:14px;">'+r.otp+'</strong>' : '<small style="color:var(--amber);">OTP पेंडिंग</small>') + '</div>' +
+          '<div class="row">' +
+            '<button class="btn btn-emerald" onclick="generateAndSendOtp(\''+phone+'\')">📲 Generate OTP</button>' +
+            (r.otp ? '<a class="btn btn-soft" target="_blank" href="https://wa.me/91'+phone+'?text=Your%20Katra%20Zayka%20OTP%20is%20'+r.otp+'">WhatsApp</a>' : '') +
+          '</div></div>';
+      }).join("") : '<p style="color:var(--muted); font-size:12px; margin:0;">अभी कोई OTP रिक्वेस्ट नहीं है।</p>';
+    }
+    async function generateAndSendOtp(phone) {
+      var otp = Math.floor(1000 + Math.random() * 9000);
+      await db.ref("otp_requests/" + phone).update({ otp: otp, status: "sent", sentAt: Date.now() });
+      pop("OTP जनरेट हो गया!", phone + " के लिए OTP: " + otp + "\nअब WhatsApp बटन से भेजें।", "📲");
+    }
+
+    // ========= 8. Users Management =========
+    function renderUsers() {
+      var rEnt = Object.entries(allRests);
+      document.getElementById("restList").innerHTML = rEnt.length ? rEnt.map(function(e) {
+        var id = e[0], r = e[1];
+        return '<div class="list-item"><div style="font-size:12px;"><strong>' + (r.name||id) + '</strong> (' + (r.phone||id) + ') <span class="tag '+(r.isOpen?'tag-open':'tag-closed')+'">'+(r.isOpen?'OPEN':'CLOSED')+'</span></div>' +
+          '<button class="btn '+(r.blocked?'btn-emerald':'btn-red')+'" onclick="toggleBlock(\'restaurants\',\''+id+'\','+(!r.blocked)+')">'+(r.blocked?'Unblock':'Block')+'</button></div>';
+      }).join("") : '<p style="color:var(--muted); font-size:12px;">कोई रेस्टोरेंट नहीं।</p>';
+
+      var rdEnt = Object.entries(allRiders);
+      document.getElementById("riderList").innerHTML = rdEnt.length ? rdEnt.map(function(e) {
+        var id = e[0], r = e[1];
+        return '<div class="list-item"><div style="font-size:12px;"><strong>' + (r.name||id) + '</strong> (' + (r.phone||id) + ') <span class="tag '+(r.isOnline?'tag-open':'tag-closed')+'">'+(r.isOnline?'ONLINE':'OFFLINE')+'</span></div>' +
+          '<button class="btn '+(r.blocked?'btn-emerald':'btn-red')+'" onclick="toggleBlock(\'riders\',\''+id+'\','+(!r.blocked)+')">'+(r.blocked?'Unblock':'Block')+'</button></div>';
+      }).join("") : '<p style="color:var(--muted); font-size:12px;">कोई राइडर नहीं।</p>';
+
+      var uEnt = Object.entries(allUsers);
+      document.getElementById("custList").innerHTML = uEnt.length ? uEnt.map(function(e) {
+        var id = e[0], u = e[1];
+        return '<div class="list-item"><div style="font-size:12px;"><strong>' + (u.name||id) + '</strong> (' + (u.phone||id) + ')</div>' +
+          '<button class="btn '+(u.blocked?'btn-emerald':'btn-red')+'" onclick="toggleBlock(\'users\',\''+id+'\','+(!u.blocked)+')">'+(u.blocked?'Unblock':'Block')+'</button></div>';
+      }).join("") : '<p style="color:var(--muted); font-size:12px;">कोई कस्टमर नहीं।</p>';
+    }
+    function toggleBlock(node, id, st) { db.ref(node + "/" + id + "/blocked").set(st); }
+
+    // ========= 9. Settings & App Update Manager =========
+    async function saveSettings() {
+      var upd = {
+        baseDelivery: Number(document.getElementById("sDelivery").value) || 20,
+        commission: Number(document.getElementById("sComm").value) || 10,
+        minCommission: Number(document.getElementById("sMinComm").value) || 15,
+        payment: {
+          upiId: document.getElementById("sUpiId").value.trim(),
+          bankName: document.getElementById("sBank").value.trim(),
+          accountNo: document.getElementById("sAcc").value.trim(),
+          ifsc: document.getElementById("sIfsc").value.trim()
+        }
+      };
+      var np = document.getElementById("sAdmPass").value.trim();
+      if (np) upd.adminPassword = np;
+      await db.ref("settings").update(upd);
+      document.getElementById("sAdmPass").value = "";
+      pop("सेटिंग्स सेव हो गईं!", "सभी ऐप्स में नया डेटा अपडेट हो गया है।", "💾");
+    }
+
+    async function publishAppUpdate() {
+      var key = document.getElementById("updAppKey").value;
+      var ver = Number(document.getElementById("updVerCode").value);
+      var url = document.getElementById("updApkUrl").value.trim();
+      var msg = document.getElementById("updMsg").value.trim() || "A new version is available. Please update now.";
+      var force = document.getElementById("updForce").value === "true";
+      if (!ver || !url) return pop("अधूरी जानकारी", "कृपया Version Code (1, 2, 3...) और APK URL डालें।", "⚠️");
+      await db.ref("app_updates/" + key).set({ versionCode: ver, apkUrl: url, message: msg, forceUpdate: force, updatedAt: Date.now() });
+      pop("अपडेट पब्लिश हो गया!", key.toUpperCase() + " App वर्ज़न " + ver + " लाइव हो गया है।", "🚀");
+    }
+
+    // ========= 10. PDF & Excel Export =========
+    function getBrandLogoDataUrl() {
+      var c = document.createElement("canvas"); c.width = 180; c.height = 180;
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 180, 180);
+      ctx.beginPath(); ctx.arc(90, 90, 78, 0, Math.PI * 2); ctx.fillStyle = "#0f5132"; ctx.fill();
+      ctx.lineWidth = 6; ctx.strokeStyle = "#e85d04"; ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 56px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("KZ", 90, 82);
+      ctx.font = "bold 18px system-ui, sans-serif"; ctx.fillStyle = "#ffd7a8"; ctx.fillText("KATRA ZAYKA", 90, 128);
+      return c.toDataURL("image/png");
+    }
+    function exportAdminPDF() {
+      var doc = new window.jspdf.jsPDF();
+      doc.addImage(getBrandLogoDataUrl(), "PNG", 14, 10, 22, 22);
+      doc.setFontSize(18); doc.setTextColor(15, 81, 50); doc.text("KATRA ZAYKA — ADMIN REPORT", 42, 19);
+      doc.setFontSize(10); doc.setTextColor(80, 80, 80); doc.text("Generated: " + new Date().toLocaleString(), 42, 26);
+      var rows = allOrders.map(function(o) {
+        return [o.orderId||o._key, o.restaurantName||"", o.customerName||"", "Rs. "+(o.total||0), "Rs. "+(o.adminCommission||0), o.payMode||"", o.status||""];
+      });
+      doc.autoTable({ startY:38, head:[["Order ID","Restaurant","Customer","Total","Commission","Payment","Status"]], body:rows, styles:{fontSize:8}, headStyles:{fillColor:[15,81,50]} });
+      doc.save("Katra_Zayka_Admin_Report_" + todayKey() + ".pdf");
+    }
+    function exportAdminExcel() {
+      var header = [["KATRA ZAYKA — MASTER ADMIN REPORT"], ["Generated: " + new Date().toLocaleString()], [], ["Order ID","Date","Restaurant","Customer","Phone","Rider","Total","Commission","Payment","UTR","Status"]];
+      var rows = allOrders.map(function(o) {
+        return [o.orderId||o._key, o.dateKey||"", o.restaurantName||"", o.customerName||"", o.customerPhone||"", o.riderName||"", Number(o.total)||0, Number(o.adminCommission)||0, o.payMode||"", o.utr||"", o.status||""];
+      });
+      var ws = XLSX.utils.aoa_to_sheet(header.concat(rows));
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Admin Orders");
+      XLSX.writeFile(wb, "Katra_Zayka_Admin_Report_" + todayKey() + ".xlsx");
+    }
+
+    // ========= 11. Tabs & Self Auto-Update Check =========
+    function switchTab(t, btn) {
+      ["tabOrders","tabOtps","tabUsers","tabSettings"].forEach(function(id){ document.getElementById(id).classList.add("hidden"); });
+      document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.remove("hidden");
+      document.querySelectorAll("nav.bottom-nav button").forEach(function(b){ b.classList.remove("active"); });
+      if (btn) btn.classList.add("active");
+    }
+
+    var KZ_APP_KEY = "admin";
+    var KZ_CURRENT_VERSION = 1;
+    function checkKzAppUpdate() {
+      if (!db) return;
+      db.ref("app_updates/" + KZ_APP_KEY).on("value", function(snap) {
+        var data = snap.val();
+        if (!data) return;
+        var latestVer = Number(data.versionCode || 0);
+        var apkUrl = data.apkUrl || "";
+        if (latestVer > KZ_CURRENT_VERSION && apkUrl) {
+          document.getElementById("kzCurrVer").innerText = KZ_CURRENT_VERSION;
+          document.getElementById("kzNewVer").innerText = latestVer;
+          if (data.message) document.getElementById("kzUpdateMsg").innerText = data.message;
+          document.getElementById("kzUpdateBtn").href = apkUrl;
+          document.getElementById("kzLaterBtn").style.display = data.forceUpdate ? "none" : "block";
+          document.getElementById("kzUpdateOverlay").style.display = "flex";
+        }
+      });
+    }
+    setTimeout(checkKzAppUpdate, 1500);
+
+    if (isAdmin) initApp();
+  </script>
 </body>
 </html>
